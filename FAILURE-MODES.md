@@ -8,6 +8,22 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 ---
 
+## FM-013: fast research rounds produced headlines the data did not support (2026-12-19)
+
+**What happened.** In one afternoon a single-threaded loop ran nine toy experiments and derivations on an open Noesis problem, each pre-registered. The pre-registrations were honest; the summaries were not. A threshold read off a coarse grid ("about 1.8x") became a rule; a range true at one parameter ("10 to 100 times") became the claim; a step that was never exercised (commit before drawing tests) was described as working; a capped mixture was called "the same move as" a conjunctive floor it contradicts; and the chain's conclusion ("the problem narrows to the next one") was told to the operator before anyone tested it. A same-day failure was framed as "the finding" although its own pre-registration said such a failure would mean a bug.
+
+**How it was found.** By the pipeline: the operator's rule that nothing ships without a devil's-advocate subagent. The reviewer re-ran the scripts, recomputed the numbers, found prior work in the project's own docs, and the main code claims were re-checked by hand.
+
+**Why the safeguards missed it.** Pre-registration guards the predictions, not the prose written after the results. Each summary was written immediately, alone, by the same agent that ran the experiment, with no check of the headline against the full grid. Speed compounded it: each round's summary became the next round's premise.
+
+**Fixed.** A review file supersedes the headlines; every affected result carries a pointer to it; the queue and the operator's results file were corrected; ledger statuses were lowered.
+
+**Not fixed.** Nothing checks a RESULTS headline against its raw output before it is written. The devil's-advocate pass runs at the end of a chain, not after each item, so a chain can build on a wrong headline for several steps.
+
+**Class.** Honest pre-registration does not make the summary honest; the rounding-up happens in the sentence after the table.
+
+---
+
 ## FM-012: two hard triggers locked each other into a loop (2026-12-19)
 
 **What happened.** The inner-dialogue Stop hook blocks the end of a turn while self-pushback questions on a draft are open. They close when the draft is revised through the Write or Edit tool, or with an explicit ack command. In one session the hook blocked eleven times across several turns on questions that had already been answered. Revisions made by a script were invisible to it; one draft's folder had been renamed, so its old path could never be revised; and every ack attempt was refused by the hard lock.
