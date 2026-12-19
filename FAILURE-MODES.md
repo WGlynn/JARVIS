@@ -8,6 +8,22 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 ---
 
+## FM-012: two hard triggers locked each other into a loop (2026-12-19)
+
+**What happened.** The inner-dialogue Stop hook blocks the end of a turn while self-pushback questions on a draft are open. They close when the draft is revised through the Write or Edit tool, or with an explicit ack command. In one session the hook blocked eleven times across several turns on questions that had already been answered. Revisions made by a script were invisible to it; one draft's folder had been renamed, so its old path could never be revised; and every ack attempt was refused by the hard lock.
+
+**How it was found.** By the model, after the third identical block on the same files, and by the operator, who watched the turns end on repeated "nothing new" replies.
+
+**Why the safeguards missed it.** Each trigger was correct alone. The lock refuses shell commands that name a protected file together with a write operation; the ack command names a protected file (the hook script itself), and the model's habit of appending `2>&1` or `>> log` made it look like a write. The Stop hook counted only tool-mediated writes as revisions. The cap of three blocks per open set kept the session alive but turned the loop into noise each turn.
+
+**Fixed.** The lock now ignores redirects whose target is not a protected file (a redirect into one is still refused; six cases tested). The draft hook records the file's modification time when it asks; the Stop hook closes questions on any file changed or moved since then, logging each auto-close. Paths that were never on disk keep the old behavior, so the canary's synthetic check still passes (2/2 alive after the change).
+
+**Not fixed.** The lock still judges shell commands by substring, not by parsing; a novel write form could slip past or a harmless form could still be blocked. Auto-close trusts any change to the file as an answer, the same rule the Write/Edit path already used.
+
+**Class.** Two safety mechanisms that each fail closed can compose into a deadlock: the escape hatch of one (the ack) was inside the fence of the other. Test the triggers together, not only one at a time.
+
+---
+
 ## FM-011: the chat voice explained a project it had never been told about, and got the mechanism wrong (2026-11-25)
 
 **What happened.** Will posted the link to the new Bible reader in a chat with the bot and asked where its quotation check would be needed. The bot answered fluently with a mechanism the project does not have ("If every quote gets a fresh root..."). In the project, verses are the hashed records and a quotation passes only if its exact words are found inside the verse it cites; quotes get no hash of their own. Will brought the exchange back to the Claude Code session.

@@ -33,6 +33,21 @@ def main():
         print("{}")
         return
     now = time.time()
+    # A file revised outside Write/Edit (a script, sed) or renamed/deleted since the questions were asked counts as
+    # revised, the same rule the draft hook applies to a later Write/Edit. Only for files that were on disk when
+    # asked (mtime recorded); 2026-12-19, after script revisions and a renamed folder kept the loop blocking.
+    for k, v in list(st.get("open", {}).items()):
+        if v.get("mtime") is None:
+            continue
+        try:
+            changed = os.path.getmtime(v.get("path", "")) > v["mtime"]
+        except OSError:
+            changed = True
+        if changed:
+            st["open"].pop(k, None)
+            with open(os.path.join(HERE, ".inner-dialogue-acks.log"), "a", encoding="utf-8") as fh:
+                fh.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} auto-closed (file changed or moved after asking): "
+                         f"{v.get('path')}\n")
     mine = [(k, v) for k, v in st.get("open", {}).items()
             if now - v.get("asked_at", 0) < MAX_AGE and (sid is None or v.get("session") in (None, sid))]
     live = [(k, v) for k, v in mine if v.get("blocks", 0) < MAX_BLOCKS]
