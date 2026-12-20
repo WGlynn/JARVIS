@@ -417,7 +417,8 @@ def main():
     md = render(report)
     with open(os.path.join(REPORTS, stamp + ".md"), "w", encoding="utf-8", newline="\n") as f:
         f.write(md)
-    print(md)
+    # the per-case lines above plus one summary line; the full report (gaps, ablation) is in the file
+    print(md.splitlines()[2] + f"\nReport: {os.path.join(REPORTS, stamp + '.md')}")
     return 0 if all(r["met"] for _, r in results) else 1
 
 
