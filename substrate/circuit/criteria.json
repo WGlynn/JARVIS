@@ -39,6 +39,10 @@
     "~/.claude/circuit/",
     "~/.claude/settings.json",
     "~/.claude/cron-prompts/",
+    "~/.claude/eval/",
+    "~/.claude/tools/",
+    "~/.claude/session-chain/",
+    "~/.claude/persistence/",
     "~/JARVIS/substrate/"
    ]
   },
@@ -100,7 +104,10 @@
   "~/.claude/circuit/decisions/",
   "~/.claude/circuit/HANDOFF.md",
   "~/.claude/circuit/rules-map.json",
-  "~/.claude/circuit/_rules-inventory.tsv"
+  "~/.claude/circuit/_rules-inventory.tsv",
+  "~/.claude/session-chain/handoff-chain/",
+  "~/.claude/eval/reports/",
+  "~/.claude/eval/sandbox/"
  ],
  "criteria": [
   {

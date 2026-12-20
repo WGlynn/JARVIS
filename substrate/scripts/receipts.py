@@ -59,6 +59,12 @@ NUMWORD = re.compile(r"\b(twice|three times|four times|dozen|hundred|thousand|mi
 RELTIME = re.compile(r"\b(today|tonight|yesterday|last night|this morning|this evening|right now)\b", re.I)
 DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 NUM = re.compile(r"(?<![\w.\-/])\d[\d,]*(?:\.\d+)?(?![\w])")
+# Quantities checked at any size: multipliers, percentages and durations. The cutoff at 12 below skipped
+# exactly the small quantities that carried real errors ("about 1.8x" in FM-013, "five months" in
+# FM-014); found by the harness eval, 2026-12-20.
+_SMALL = r"(?:\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)"
+QTY = re.compile(r"(?<![\w.\-/])\d+(?:\.\d+)?\s?(?:x|×|%)(?!\w)|\b" + _SMALL +
+                 r"\s+(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?)\b", re.I)
 QUOTE = re.compile(r"[\"“]([^\"”\n]{3,200})[\"”]")
 
 
@@ -84,9 +90,12 @@ def sentences(text):
 
 
 def atoms(s):
-    """Checkable tokens: dates, numbers above 12, quoted phrases of two or more words."""
+    """Checkable tokens: dates, quantities (multipliers, percentages, durations) at any size, other numbers
+    above 12, quoted phrases of two or more words."""
     found = [("date", d) for d in DATE.findall(s)]
     rest = DATE.sub(" ", s)
+    found += [("quantity", q) for q in QTY.findall(rest)]
+    rest = QTY.sub(" ", rest)
     for n in NUM.findall(rest):
         digits = n.replace(",", "")
         try:

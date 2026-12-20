@@ -8,6 +8,25 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 ---
 
+## FM-018: the first harness eval found three fixes weaker than their entries said (2026-12-20)
+
+**What happened.** The entries above were turned into reproducible cases and run against the live hooks (`substrate/eval/`). Three fixes did less than their entries claimed:
+- FM-014 says the receipts check flags a sentence that carries a duration. A duration such as five months carried no checkable token, and neither did a multiplier such as 1.8x (FM-013's own headline), because numbers of 12 and below were skipped and a letter after the digits hid the number.
+- FM-008 says a shared check marks automated prompts. The registered cron leads with a sentence before its pointer (`... pass. type: moltbook-liveness`), and the check matched the pointer at the start of a prompt. The handoff writer also kept a private copy of the check instead of using the shared one, so the boot handoff listed cron prompts and a usage-limit resume as Will's latest turns.
+- The decision circuit gates edits to the harness by folder. Of the 105 hook scripts settings.json registers, 68 sat in a gated folder or behind the hard lock; session-chain/ (39 registered hooks), tools/ and persistence/ were outside it.
+
+**How it was found.** By the eval, on its first run. Its other failures on that run were bugs in the eval itself (a commit case pointed at a repo that did not exist; an import check counted `sys.path.insert` as an action; an empty `{}` reply was scored as a warning), each found by reading the hook's own output before reporting.
+
+**Why the safeguards missed it.** Each fix was tested on the case it was built for, by the agent that built it, and its entry was written from that test. The tests in `substrate/hooks/tests` check each hook's output shape, not these behaviours, and the general claim in each entry was not tested on other inputs.
+
+**Fixed.** Multipliers, percentages and durations are checked at any size (`substrate/scripts/receipts.py`). The shared check matches the pointer anywhere on the first line, and the handoff writer imports it. The harness scope covers the folders of all 105 registered hook scripts, and an eval case fails if a hook script sits outside it. All 23 cases now meet their expectations.
+
+**Not fixed.** The eval is run by hand, not on a schedule. It covers the deterministic gates named in this file; the advisory gates were not exercised (its payloads are below their size thresholds), and nine entries have no deterministic case (listed in the eval's report). A number that appears in the evidence still passes when the sentence claims more than the evidence shows (kept as a known-gap case).
+
+**Class.** A fix's entry describes the fix as built, not as it behaves on the next input. Replay the logged failures against the live harness, each with a control, when the harness changes.
+
+---
+
 ## FM-017: inside a subagent, the claim gate checked evidence against the wrong transcript (2026-12-20)
 
 **What happened.** The claim receipts check reads evidence from the transcript a hook is given. Inside a subagent, that is the main session's transcript, so the pages a subagent fetched did not count as evidence for its own claims. A research agent working under the gate had to add its receipts by hand, one verbatim quote at a time.
