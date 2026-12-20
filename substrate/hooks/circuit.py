@@ -143,6 +143,14 @@ def _receipt_problems(tool, inp, transcript):
         if not fp.lower().endswith(PROSE_EXT) or _under(fp, PROSE_EXEMPT):
             return []
         sents, mode = _new_sentences(tool, inp), "file"
+        # a decision record is reasoning, not a published claim: its facts (numbers, quotes, absences,
+        # "I checked") are still checked, but absolutes and relative time words are not, so the record
+        # does not fill up with reflexive judgment receipts
+        try:
+            if _under(fp, [json.load(open(CRITERIA, encoding="utf-8")).get("record_dir", "")]):
+                mode = "chat"
+        except (OSError, ValueError):
+            pass
         side = fp + ".receipts.json"
         extra = json.load(open(side, encoding="utf-8")) if os.path.exists(side) else []
     elif tool == "Bash":
