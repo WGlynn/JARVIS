@@ -269,7 +269,27 @@ def newest_boot():
     return None, []
 
 
+def compact_delivery(case):
+    """Did a real compaction deliver the hook's block? Execution is not delivery (FM-007): look for the
+    hook's output in a transcript, not in its own logs."""
+    files = sorted(glob.glob(os.path.join(PROJECT, "*.jsonl")), key=os.path.getmtime, reverse=True)[:40]
+    for f in files:
+        with open(f, encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                if case["hook"] not in line or case["marker"] not in line:
+                    continue
+                try:
+                    a = json.loads(line).get("attachment") or {}
+                except ValueError:
+                    continue
+                if a.get("hookEvent") == "SessionStart" and case["marker"] in str(a.get("stdout") or a.get("content")):
+                    return {"outcome": "delivered", "met": True, "detail": os.path.basename(f)}
+    return {"outcome": "not observed", "met": False, "detail": f"no {case['marker']} block in the newest {len(files)} transcripts"}
+
+
 def run_transcript_case(case):
+    if case.get("check") == "compact_delivery":
+        return compact_delivery(case)
     f, rows = newest_boot()
     if not rows:
         return {"outcome": "no boot found", "met": False, "detail": "no SessionStart output in the newest transcripts"}
