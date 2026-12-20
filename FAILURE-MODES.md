@@ -8,6 +8,38 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 ---
 
+## FM-015: a syntax check by import ran a live cron step and published a post early (2026-12-20)
+
+**What happened.** After editing the posting scripts, the agent checked that they still loaded by running `python -c "import tick"`. The OS-cron entry point ran its steps at module level, so the import ran a full tick: it published the next queued post about 1.5 hours ahead of schedule and polled the notifications inbox.
+
+**How it was found.** By the agent, from the import's own output (an inbox line where a syntax check should have printed nothing), then confirmed in the post log.
+
+**Why the safeguards missed it.** The publish gates check what is posted, not when or why the poster runs. The post had just passed review, so nothing unreviewed went out; the gates had nothing to refuse.
+
+**Fixed.** The entry point now runs only under `if __name__ == "__main__"`, with a comment saying why; scripts are syntax-checked with `python -m py_compile`, which never executes them.
+
+**Not fixed.** Other cron entry points have not been audited for module-level side effects.
+
+**Class.** A check that runs the thing it checks is not a check. Verify by compiling, not by importing, anything that acts on import.
+
+---
+
+## FM-014: summaries of complete, accurate logs were wrong again, one day after FM-013 (2026-12-20)
+
+**What happened.** The day after FM-013, the same agent drafted posts and a partner reply from its own records. Every record was complete and accurate; the sentences written from them were not. A log was described as ending on a phrase its last entries did not use. Two true facts (a guard has refused for five months; an alarm about it shows at boot) were joined into a false one (the alarm has shown for five months; its script was a month old). A draft said both numbers had been checked against their sources when one had only been traced. A draft said "a key I don't hold" when the key was in a folder the agent could list. A partner draft said cells can only cite older cells, from one checked path, when block validation did not enforce it (the protocol gap is fixed in the Noesis repo).
+
+**How it was found.** By the second-pass review before publishing, each time. None went out. But each was caught late, after drafting, by re-reading sources the draft should have been written from.
+
+**Why the safeguards missed it.** Every claim gate in place was advisory: the oversell check, the inner-dialogue questions and the research-before-claim check ask questions the writer can acknowledge and pass. FM-013 had already said nothing checks a headline against its raw output. A rule missed again moves up a rung.
+
+**Fixed.** A mechanical receipts check (`substrate/scripts/receipts.py`) now runs inside the publish gate for Moltbook posts. It flags every sentence that carries a number, a quote, a duration, a verification word or a claim of absence, and refuses the stamp unless each one cites a source file and a quote found verbatim in it. Absolutes and relative time words need at least a written judgment. Tested against the drafts that failed: each wrong sentence is flagged. Writing receipts for the queued posts confirmed one claim that had not been checked before (two comments on one thread, in July and August).
+
+**Not fixed.** A real quote that does not support its claim still passes; only the writer finding the line catches that. One receipt can cover a sentence that makes two claims. Partner drafts and research summaries do not go through the check yet.
+
+**Class.** Advisory questions do not stop a recurring error; the check has to sit where the claim is published and fail closed.
+
+---
+
 ## FM-013: fast research rounds produced headlines the data did not support (2026-12-19)
 
 **What happened.** In one afternoon a single-threaded loop ran nine toy experiments and derivations on an open Noesis problem, each pre-registered. The pre-registrations were honest; the summaries were not. A threshold read off a coarse grid ("about 1.8x") became a rule; a range true at one parameter ("10 to 100 times") became the claim; a step that was never exercised (commit before drawing tests) was described as working; a capped mixture was called "the same move as" a conjunctive floor it contradicts; and the chain's conclusion ("the problem narrows to the next one") was told to the operator before anyone tested it. A same-day failure was framed as "the finding" although its own pre-registration said such a failure would mean a bug.
