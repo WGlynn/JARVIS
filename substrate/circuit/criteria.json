@@ -841,7 +841,7 @@
   {
    "id": "reply-register",
    "scope": "reply",
-   "q": "Chat with Will: lead with the crux in his frame, talk like a person (no narration, no concession fluff, no 'what next'), call him Will, acknowledge without pep talk, plain-text questions on mobile, convert to Eastern time.",
+   "q": "Quotation marks mean exact words someone said or wrote; my own wording or a proposed phrase goes unquoted or in a code span (missed four times on 2026-12-20). Chat with Will: lead with the crux in his frame, talk like a person (no narration, no concession fluff, no 'what next'), call him Will, acknowledge without pep talk, plain-text questions on mobile, convert to Eastern time.",
    "from": [
     "feedback_lead-with-the-crux",
     "feedback_no-obsequious-agreement-amplification",
