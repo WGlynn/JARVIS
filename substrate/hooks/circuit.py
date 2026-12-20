@@ -34,7 +34,9 @@ OFF = os.path.join(HOME, ".claude", "state", "circuit.off")
 sys.path.insert(0, os.path.join(HOME, ".claude", "bin"))
 
 PROSE_EXT = (".md", ".txt")
-PROSE_EXEMPT = ["~/.claude/projects/", "~/appdata/", "/tmp/", "/node_modules/", "/target/", "/.git/",
+# memory files (under ~/.claude/projects/.../memory) are prose with claims and ARE checked; transcripts
+# there are .jsonl, never prose, so the projects tree needs no exemption beyond tool-results
+PROSE_EXEMPT = ["~/appdata/", "/tmp/", "/node_modules/", "/target/", "/.git/",
                 "~/.claude/state/", "~/.claude/hooks/.ctx-handoff/", "/tool-results/"]
 TEXT_WRITE = re.compile(r"\.write_text\(|open\([^)]*['\"]w\+?['\"]")
 

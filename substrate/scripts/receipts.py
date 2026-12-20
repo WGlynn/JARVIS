@@ -105,7 +105,8 @@ def _flags(s, mode):
     f = []
     if atoms(s):
         f.append("atoms")
-    bare = QUOTE.sub(" ", s)  # quoted words are cited, not asserted; their atoms are still checked
+    # quoted words are cited, not asserted (their atoms are still checked); [[links]] are names
+    bare = re.sub(r"\[\[[^\]]*\]\]", " ", QUOTE.sub(" ", s))
     if ABSENCE.search(bare):
         f.append("absence")
     if VERIFIED.search(bare):
