@@ -44,6 +44,10 @@
   },
   "outward": {
    "what": "anything a partner or the public will read: drafts, posts, replies, public docs",
+   "bash": [
+    "engage\\.py\\s+(?:reply|replyto)\\b",
+    "moltbook\\.py\\s+post\\b"
+   ],
    "write_under": [
     "~/Desktop/People/",
     "~/Desktop/Outreach/",
@@ -748,7 +752,7 @@
   {
    "id": "headline-vs-raw",
    "scope": "research",
-   "q": "Was each headline checked against the raw output before it was written, and did the skeptic run after this item, not only at the end of the chain?",
+   "q": "Was each headline checked against the raw output before it was written, and did the skeptic run after this item, not only at the end of the chain? For every claim that a step works, cite output only that step produces (coverage, not just consistency): silence in the output passes a consistency check. (Coverage point: titanonthecoast on Moltbook, 2026-12-20.)",
    "from": [],
    "private_rules": 2
   },

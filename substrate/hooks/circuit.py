@@ -154,7 +154,18 @@ def _receipt_problems(tool, inp, transcript):
         side = fp + ".receipts.json"
         extra = json.load(open(side, encoding="utf-8")) if os.path.exists(side) else []
     elif tool == "Bash":
-        msg = _commit_message(inp.get("command", ""))
+        cmd = inp.get("command", "")
+        msg = _commit_message(cmd)
+        # a post or reply sent from the shell is outward text too (2026-12-20: Moltbook replies went out
+        # through engage.py with no claim check); check the text after the script name
+        try:
+            out_pats = json.load(open(CRITERIA, encoding="utf-8"))["scopes"]["outward"].get("bash", [])
+        except (OSError, ValueError, KeyError):
+            out_pats = []
+        for pat in out_pats:
+            m = re.search(pat, cmd)
+            if m and not msg:
+                msg = cmd[m.end():]
         if not msg:
             return []
         sents, mode, extra = receipts.sentences(msg), "chat", []
