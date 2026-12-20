@@ -12,6 +12,22 @@ the user has to step in and correct. The audit list grows as new
 failure classes get caught.
 
 Source primitive: memory/feedback_self-review-before-handing-back.md
+
+2026-11-17 fix (meta-stack audit D#51). Before this, 2 of the 3 checks could
+not fire and the third fired only on false positives:
+  - the "user text" was the last type:user entry, which after any tool call
+    is a tool_result (empty) or an automation prompt (cron "type: ...",
+    <task-notification>, a compaction summary);
+  - the action list was reset at every type:user entry, so at Stop it held
+    only tool calls after the last tool result (none);
+  - the whole transcript (up to 88 MB) was parsed on every Stop.
+Now: read the last TAIL_BYTES only; walk back to the last REAL Will prompt
+(text, not a tool_result, not isMeta, not automation); collect every tool
+call and text block after it; skip when stop_hook_active (so the gate blocks
+at most once per turn). The lazy-deny check also now requires an actual
+denial phrase (LAZY_DENY_PATTERNS) in the turn's text, as its name and
+docstring always said; without that, every pasted URL in a turn with no
+WebSearch would block.
 """
 import json
 import os
@@ -56,53 +72,138 @@ ESSAY_PATH_RE = re.compile(
 )
 
 
-def read_transcript(path):
+TAIL_BYTES = 2_000_000
+
+# User-turn text written by automation, not by Will.
+_AUTOMATION_PREFIXES = (
+    "type: ",
+    "<task-notification",
+    "Stop hook feedback",
+    "This session is being continued",
+    "Job-hunt inbox check",
+    "Autonomous continue",
+    "<command-",
+    "<local-command-",
+    "Caveat: The messages below were generated",
+)
+_CRON_POINTER_RE = re.compile(r"(?m)^\s*type:\s*[a-z0-9][a-z0-9-]+\s*$")
+
+
+def read_transcript(path, max_bytes=TAIL_BYTES):
+    """Parsed entries from the last max_bytes of the JSONL transcript."""
     if not path or not os.path.exists(path):
         return []
     try:
-        with open(path, "r", encoding="utf-8") as fh:
-            return [json.loads(l) for l in fh if l.strip()]
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        with open(path, "rb") as fh:
+            fh.seek(0, 2)
+            size = fh.tell()
+            start = max(0, size - max_bytes)
+            fh.seek(start)
+            data = fh.read()
+    except OSError:
         return []
+    lines = data.decode("utf-8", errors="replace").splitlines()
+    if start > 0 and lines:
+        lines = lines[1:]  # first line may be a cut record
+    out = []
+    for l in lines:
+        if not l.strip():
+            continue
+        try:
+            out.append(json.loads(l))
+        except ValueError:
+            continue
+    return out
 
 
-def find_last_user_text(transcript):
-    for obj in reversed(transcript):
-        if obj.get("type") == "user":
-            content = obj.get("message", {}).get("content", "")
-            if isinstance(content, list):
-                parts = [b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text"]
-                return " ".join(parts)
-            if isinstance(content, str):
-                return content
+def _user_text(obj):
+    content = obj.get("message", {}).get("content", "")
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return " ".join(b.get("text", "") for b in content
+                        if isinstance(b, dict) and b.get("type") == "text")
     return ""
 
 
+def is_real_user_prompt(obj):
+    """A type:user entry that Will typed: has text, is not a tool_result,
+    not a harness meta entry, not a cron / notification / summary / hook prompt."""
+    if obj.get("type") != "user" or obj.get("isMeta") or obj.get("isCompactSummary"):
+        return False
+    text = _user_text(obj)
+    if not text.strip():
+        return False  # tool_result entries carry no text blocks
+    if text.lstrip().startswith(_AUTOMATION_PREFIXES):
+        return False
+    if "<task-notification>" in text:
+        return False
+    return not _CRON_POINTER_RE.search(text[:300])
+
+
+def find_turn_start(transcript):
+    """Index of the last real Will prompt in the transcript tail, or -1."""
+    for i in range(len(transcript) - 1, -1, -1):
+        if is_real_user_prompt(transcript[i]):
+            return i
+    return -1
+
+
+def find_last_user_text(transcript):
+    i = find_turn_start(transcript)
+    return _user_text(transcript[i]) if i >= 0 else ""
+
+
+def collect_turn(transcript, start):
+    """(actions, texts) for every assistant entry after index start. actions is
+    a list of (tool_name, file_path_or_query); texts is the assistant text blocks."""
+    actions, texts = [], []
+    if start < 0:
+        return actions, texts
+    for obj in transcript[start + 1:]:
+        if obj.get("type") != "assistant":
+            continue
+        content = obj.get("message", {}).get("content", [])
+        if not isinstance(content, list):
+            continue
+        for block in content:
+            if not isinstance(block, dict):
+                continue
+            if block.get("type") == "tool_use":
+                inp = block.get("input", {}) or {}
+                path = inp.get("file_path", "") or inp.get("path", "") or inp.get("query", "")
+                actions.append((block.get("name", ""), path))
+            elif block.get("type") == "text":
+                texts.append(block.get("text", ""))
+    return actions, texts
+
+
+def check_claim_receipts(texts, transcript_path):
+    """Chat channel of the decision circuit (2026-12-20, hooks/circuit.py covers files and commits).
+    Facts in this turn's replies (numbers, quotes, dates, claims of absence or of having checked) must be
+    in what the session saw (tool results, Will's messages, hook output) or carry a receipt. Same checker
+    as every other channel (~/.claude/bin/receipts.py). Fails open on any internal error."""
+    if not texts or os.path.exists(os.path.join(os.path.expanduser("~"), ".claude", "state", "circuit.off")):
+        return False, ""
+    try:
+        sys.path.insert(0, os.path.join(os.path.expanduser("~"), ".claude", "bin"))
+        import receipts
+        probs = receipts.check_sentences(receipts.sentences("\n\n".join(texts)), "chat",
+                                         receipts.evidence(transcript_path), receipts.registry())
+    except Exception as e:
+        sys.stderr.write(f"self-review-gate: claim receipts skipped ({type(e).__name__}: {e})\n")
+        return False, ""
+    if not probs:
+        return False, ""
+    return True, ("CLAIMS WITHOUT RECEIPTS in this turn's replies. For each: find where you saw it and "
+                  "add a receipt (`python ~/.claude/bin/receipts.py add \"<claim words>\" <file> "
+                  "\"<verbatim quote>\"`, or `judge` for a judgment), or send a short correction to Will "
+                  "that fixes or withdraws it:\n" + "\n".join("    " + p for p in probs[:10]))
+
+
 def collect_recent_turn_actions(transcript):
-    """Return list of (tool_name, file_path_or_query) for the most recent
-    assistant turn (from last user message to end of transcript)."""
-    actions = []
-    started = False
-    for obj in transcript:
-        if obj.get("type") == "user" and not started:
-            # mark the start as the last user message
-            pass
-        if obj.get("type") == "user":
-            actions = []
-            started = True
-            continue
-        if not started:
-            continue
-        if obj.get("type") == "assistant":
-            content = obj.get("message", {}).get("content", [])
-            if isinstance(content, list):
-                for block in content:
-                    if isinstance(block, dict) and block.get("type") == "tool_use":
-                        tool = block.get("name", "")
-                        inp = block.get("input", {}) or {}
-                        path = inp.get("file_path", "") or inp.get("path", "") or inp.get("query", "")
-                        actions.append((tool, path))
-    return actions
+    """Back-compat wrapper: tool calls since the last real Will prompt."""
+    return collect_turn(transcript, find_turn_start(transcript))[0]
 
 
 def check_implementation_directive_essay_response(user_text, actions):
@@ -134,12 +235,16 @@ def check_implementation_directive_essay_response(user_text, actions):
     return False, ""
 
 
-def check_lazy_deny_without_search(user_text, actions):
+def check_lazy_deny_without_search(user_text, actions, assistant_texts=None):
     """Will-corrected pattern: 'I don't know' / 'no record' without WebSearch attempt
     when user surfaced an external claim."""
     # Heuristic: if user message contains a named handle, URL, product name, or
     # dated claim, AND the agent ships a denial without a WebSearch / WebFetch / gh api call.
     if not user_text:
+        return False, ""
+    # 2026-11-17: require an actual denial phrase in this turn's text when the
+    # texts are known (see module docstring).
+    if assistant_texts is not None and not LAZY_DENY_PATTERNS.search("\n".join(assistant_texts)):
         return False, ""
     has_external_claim = bool(re.search(
         r"https?://|@[A-Za-z0-9_-]{3,}|"
@@ -197,7 +302,7 @@ def check_layer_directive_with_skipped_layers(user_text, actions):
 
 def main():
     try:
-        payload = json.load(sys.stdin)
+        payload = json.loads(sys.stdin.buffer.read().decode("utf-8", errors="replace") or "{}")
     except (json.JSONDecodeError, ValueError):
         print(json.dumps({}))
         return
@@ -206,16 +311,23 @@ def main():
     if event != "Stop":
         print(json.dumps({}))
         return
+    # This gate blocks. After any Stop-hook block the next Stop arrives with
+    # stop_hook_active set; let it end so the gate can never loop.
+    if payload.get("stop_hook_active"):
+        print(json.dumps({}))
+        return
 
     transcript_path = payload.get("transcript_path", "")
     transcript = read_transcript(transcript_path)
-    user_text = find_last_user_text(transcript)
-    actions = collect_recent_turn_actions(transcript)
+    start = find_turn_start(transcript)
+    user_text = _user_text(transcript[start]) if start >= 0 else ""
+    actions, texts = collect_turn(transcript, start)
 
     checks = [
         check_implementation_directive_essay_response(user_text, actions),
-        check_lazy_deny_without_search(user_text, actions),
+        check_lazy_deny_without_search(user_text, actions, texts),
         check_layer_directive_with_skipped_layers(user_text, actions),
+        check_claim_receipts(texts, transcript_path),
     ]
     fired = [reason for triggered, reason in checks if triggered]
     if not fired:

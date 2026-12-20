@@ -1,0 +1,12 @@
+# Decision: build the decision circuit (criteria checklist + gates)
+
+- generalize: The class is any choice that becomes an action without passing the primitives. It covers new mechanisms (hooks, scripts, gates), harness wiring, consensus edits and commits (decision gate); every prose file write and commit message (claim receipts); Python text-mode writes in Bash (line endings); and chat replies (receipts inside the existing end-of-turn gate).
+- exists: self-review-gate.py already blocks the end of a turn on a growing checklist, so chat claims become one more item there. line-ending-guard.py warns only, so its check moves into the circuit as a block and the warning is retired. receipts.py from FM-014 is the checker reused by every channel.
+- structure: A PreToolUse hook (circuit.py) on Write, Edit and Bash denies the action; the Stop hook blocks the turn's end once. The criteria live in one data file the gate reads, so adding a primitive is one entry, not a new hook.
+- simplest: One dispatcher, one criteria file, one checker. Left out: scoring the quality of answers, a UI, per-primitive hooks, and checking code comments for claims.
+- failure: Findings fail closed (the action is denied with the reasons). An internal crash fails open but loud: the action proceeds, the error goes to stderr and to state/circuit.jsonl. A kill switch file (state/circuit.off) turns it off.
+- receipts: self-review-gate.py's docstring says it blocks the Stop and the audit list grows; line-ending-guard.py says it warns and never blocks; the transcript test showed 12 problems across 4 replies before the verification flag was narrowed.
+- blast: It touches settings.json (two hook entries), a new hook, a criteria file and one function added to self-review-gate.py. Undo by removing the two entries or creating state/circuit.off.
+- owner: Will asked for this design directly on 2026-12-20. Changing what counts as decision-bearing stays his call through criteria.json.
+- floor: Completeness of answers is mechanical; their quality is not, so a hollow record passes. Receipts cannot tell a real quote that fails to support its claim. Chat checking corrects after the reply is shown, not before. Untested on a long session's tail and on other repos' commit flows.
+- logged: FAILURE-MODES.md FM-014 (receipts), FM-015 (import ran a live step); this decision's own miss (receipts first built for one channel) goes into FM-014's update.

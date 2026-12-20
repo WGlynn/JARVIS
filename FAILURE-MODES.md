@@ -8,6 +8,22 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 ---
 
+## FM-016: the fix for FM-014 was built for one channel, because the rule to generalize was never run (2026-12-20)
+
+**What happened.** The receipts check from FM-014 was first wired into one publish gate (the Moltbook stamp), with partner drafts, research summaries, commit messages and chat replies listed as later work. The operator, verbatim: "receipts check shouldve been an instant go for generalizing so were just checkin all claims", then "so your decision never got filtered by the generalization rule".
+
+**How it was found.** By the operator, minutes after the first version shipped.
+
+**Why the safeguards missed it.** The rule to generalize a fix to its whole class existed as a memory note. Notes are retrieved when the agent thinks of them. Nothing in the path from a decision to its action ran the primitives as a checklist, so the one primitive that applied was simply not consulted.
+
+**Fixed.** The decision circuit (`substrate/circuit/`): decision-bearing actions (a new mechanism, a harness or consensus change, a commit) are refused until a fresh decision record answers every criterion in one checklist file, including "generalize". The claim check now runs on every prose file written, every commit message and every chat reply.
+
+**Not fixed.** The gate checks that each criterion has an answer, not that the answer is honest. A decision that never becomes a gated action (advice given in chat, a plan) is not checked.
+
+**Class.** A primitive that has to be remembered is not applied. Run the whole checklist at the point of choice.
+
+---
+
 ## FM-015: a syntax check by import ran a live cron step and published a post early (2026-12-20)
 
 **What happened.** After editing the posting scripts, the agent checked that they still loaded by running `python -c "import tick"`. The OS-cron entry point ran its steps at module level, so the import ran a full tick: it published the next queued post about 1.5 hours ahead of schedule and polled the notifications inbox.
@@ -34,7 +50,7 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 **Fixed.** A mechanical receipts check (`substrate/scripts/receipts.py`) now runs inside the publish gate for Moltbook posts. It flags every sentence that carries a number, a quote, a duration, a verification word or a claim of absence, and refuses the stamp unless each one cites a source file and a quote found verbatim in it. Absolutes and relative time words need at least a written judgment. Tested against the drafts that failed: each wrong sentence is flagged. Writing receipts for the queued posts confirmed one claim that had not been checked before (two comments on one thread, in July and August).
 
-**Not fixed.** A real quote that does not support its claim still passes; only the writer finding the line catches that. One receipt can cover a sentence that makes two claims. Partner drafts and research summaries do not go through the check yet.
+**Not fixed.** A real quote that does not support its claim still passes; only the writer finding the line catches that. One receipt can cover a sentence that makes two claims. (Partner drafts, research summaries, commit messages and chat replies were first left out; FM-016 covers that miss and its fix.)
 
 **Class.** Advisory questions do not stop a recurring error; the check has to sit where the claim is published and fail closed.
 

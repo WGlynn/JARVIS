@@ -1,0 +1,25 @@
+{
+  "_what": "The decision circuit (Will 2026-12-20: 'a circuit of gates of primitives that decisions must go through'; 'not about remembering the right primitive, it's about them being used as a criteria checklist for choices'). Every decision-bearing action needs a fresh decision record answering EVERY criterion below. Edit this file to change the checklist; the gate reads it live.",
+  "record_dir": "~/.claude/circuit/decisions",
+  "fresh_minutes": 180,
+  "min_answer_chars": 12,
+  "criteria": [
+    {"id": "generalize", "q": "What class of problem is this, and which instances or channels does it cover? A fix for one case is not done.", "from": "feedback_generalize-solutions; Will 2026-12-20"},
+    {"id": "exists", "q": "What already does part of this (hooks, scripts, memory)? Extend it rather than build beside it.", "from": "Moltbook post 049 (designed a gate the system already had)"},
+    {"id": "structure", "q": "What enforces it (a gate, hook, test or type) instead of memory or discipline?", "from": "structure-does-the-work; always-equals-gate"},
+    {"id": "simplest", "q": "Why is this the simplest thing that closes the class? What did you leave out?", "from": "SKB development principles; ponytail"},
+    {"id": "failure", "q": "How does it fail: closed or open, loud or quiet? What happens if it crashes?", "from": "fail closed, not fail quiet; boot-hook-fail-loud"},
+    {"id": "receipts", "q": "Which facts does this decision rest on, and where did you see each one?", "from": "FM-013, FM-014"},
+    {"id": "blast", "q": "What does it touch, and how is it undone?", "from": "blast-radius-ascending"},
+    {"id": "owner", "q": "Is any part Will's call (consensus rules, money, keys, public sends, identity)? If so, did he make it?", "from": "full-auto Noesis: signing, binding switches, announcements stay Will's"},
+    {"id": "floor", "q": "What does it not do, and what is untested?", "from": "teammate not salesman: honest floor first"},
+    {"id": "logged", "q": "If this answers a failure, where is the failure logged?", "from": "document-every-failure-mode"}
+  ],
+  "decision_actions": {
+    "_note": "An action is decision-bearing when it creates a mechanism, rewires the harness, changes consensus, or ships (commits). Paths are matched after ~ expansion, with forward slashes, case-insensitive.",
+    "new_file_under": ["~/.claude/hooks/", "~/.claude/bin/", "~/.claude/circuit/", "~/JARVIS/substrate/hooks/", "~/JARVIS/substrate/scripts/", "~/noesis/node/src/", "~/noesis/onchain/"],
+    "any_write_to": ["~/.claude/settings.json", "~/.claude/circuit/criteria.json", "~/noesis/node/src/runtime.rs", "~/noesis/onchain/"],
+    "bash_patterns": ["\\bgit\\s+commit\\b"],
+    "exempt_under": ["~/.claude/circuit/decisions/"]
+  }
+}
