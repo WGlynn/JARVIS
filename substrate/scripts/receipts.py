@@ -252,7 +252,7 @@ def check_sentences(sents, mode="file", ev="", receipts=()):
         sourced = [r for r in cover if "judgment" not in r]
         covered_text = _norm(" ".join(r.get("quote", "") for r in sourced))
         missing = [v for k, v in atoms(s) if not _in_evidence(v, ev) and _norm(v) not in covered_text
-                   and not (sourced and k == "number")]
+                   and not (sourced and k in ("number", "quantity"))]  # a source may word it differently (a date for "one day")
         if missing:
             problems.append(f"not in anything seen this session: {missing[:4]} in: {s[:120]!r}")
             continue
