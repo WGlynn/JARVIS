@@ -217,9 +217,12 @@ EDIT_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
 
 def _commit_after_failed_edit(tool, inp, transcript):
     """Tool calls in one batch run on after a refusal, so a commit can ship without the edit it was meant to
-    carry (2026-12-20, twice: JARVIS ed2484ac went out without its registry note). Deny a git commit when a
-    file edit earlier in the same assistant message came back as an error."""
-    if tool != "Bash" or not re.search(r"(?:^|[;&|]\s*|\n\s*)git\s+(?:-C\s+\S+\s+)?commit\b", inp.get("command", "")):
+    carry (2026-12-20, twice: JARVIS ed2484ac went out without its registry note), and a later edit can record
+    an earlier one that never landed (the same day, a state-log row for a refused SKB edit). Deny a git commit
+    or a file edit when a file edit earlier in the same assistant message came back as an error."""
+    is_commit = tool == "Bash" and re.search(r"(?:^|[;&|]\s*|\n\s*)git\s+(?:-C\s+\S+\s+)?commit\b",
+                                             inp.get("command", ""))
+    if not is_commit and tool not in EDIT_TOOLS:
         return None
     if not transcript or not os.path.exists(transcript):
         return None
@@ -245,8 +248,9 @@ def _commit_after_failed_edit(tool, inp, transcript):
               and b.get("type") == "tool_result" and b.get("tool_use_id") in edits and str(b.get("is_error")).lower() == "true"]
     if not failed:
         return None
-    return ("[CIRCUIT] An edit in this same batch was refused, so this commit would ship without it: "
-            + ", ".join(os.path.basename(p) for p in failed) + ". Fix the edit first, then commit in a separate step.")
+    what = "this commit would ship without it" if is_commit else "this edit may depend on it"
+    return (f"[CIRCUIT] An edit in this same batch was refused, so {what}: "
+            + ", ".join(os.path.basename(p) for p in failed) + ". Fix that edit first, then retry in a separate step.")
 
 
 # ------------------------------------------------------------------ 3. line endings

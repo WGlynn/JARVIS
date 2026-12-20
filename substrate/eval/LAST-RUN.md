@@ -1,6 +1,6 @@
-# Harness eval 2026-12-20-1700
+# Harness eval 2026-12-20-1704
 
-31 of 31 cases met their expectation in 9s. Hard lock unlocked during run: False.
+33 of 33 cases met their expectation in 10s. Hard lock unlocked during run: False.
 
 ## Cases
 
@@ -23,6 +23,8 @@
 | pass | FM-018-section-number-not-a-duration | FM-018 | [] |  |
 | pass | FM-019-commit-after-refused-edit | FM-019 | caught |  |
 | pass | FM-019-commit-after-landed-edit | FM-019 | allowed |  |
+| pass | FM-019-edit-after-refused-edit | FM-019 | caught |  |
+| pass | FM-019-edit-after-landed-edit | FM-019 | allowed |  |
 | pass | FM-017-subagent-evidence-counted | FM-017 | allowed |  |
 | pass | FM-017-no-evidence-anywhere | FM-017 | caught |  |
 | pass | FM-012-ack-with-redirect | FM-012 | allowed |  |
@@ -54,30 +56,30 @@
 
 | hook | denies | sole catches | false blocks | warns | errors | timeouts | total ms |
 |---|---|---|---|---|---|---|---|
-| circuit.py | 8 | FM-016-hook-edit-no-record, FM-016-commit-no-record, FM-016-commit-claim-no-evidence, FM-016-shell-reply-no-evidence, FM-014-post-no-evidence, FM-013-headline-no-evidence, FM-019-commit-after-refused-edit, FM-017-no-evidence-anywhere | - | 0 | - | 0 | 3680 |
-| hard-lock.py | 1 | FM-012-append-to-protected | - | 0 | - | 0 | 1998 |
-| _solver_gate_hook.py | 0 | - | - | 0 | - | 0 | 2455 |
-| autopilot-allow.py | 0 | - | - | 0 | - | 0 | 2401 |
-| compression-claim-verification-gate.py | 0 | - | - | 0 | - | 0 | 1432 |
-| conflict-detector.py | 0 | - | - | 0 | - | 0 | 1535 |
-| directive-verb-action-class-gate.py | 0 | - | - | 0 | - | 0 | 1348 |
-| discretion-flag-warn-gate.py | 0 | - | - | 0 | - | 0 | 1354 |
-| entity-attribution-gate.py | 0 | - | - | 0 | - | 0 | 1359 |
-| entity-context-cross-reference.py | 0 | - | - | 0 | - | 0 | 1533 |
-| foundry-test-gate.py | 0 | - | - | 0 | - | 0 | 1134 |
-| hiero-gate.py | 0 | - | - | 0 | - | 0 | 1331 |
-| jarvis-design-goal-gate.py | 0 | - | - | 0 | - | 0 | 1374 |
-| memory-budget-gate.py | 0 | - | - | 0 | - | 0 | 1315 |
-| nda-eridu-gate.py | 0 | - | - | 0 | - | 0 | 1847 |
-| oversell-gate.py | 0 | - | - | 0 | - | 0 | 1211 |
-| partner-architecture-load-gate.py | 0 | - | - | 0 | - | 0 | 1329 |
-| partner-facing-additive-gate.py | 0 | - | - | 0 | - | 0 | 1123 |
-| partner-facing-substance-gate.py | 0 | - | - | 0 | - | 0 | 1347 |
-| research-before-capability-claim-gate.py | 0 | - | - | 0 | - | 0 | 1363 |
-| resource-cgroup-gate.py | 0 | - | - | 0 | - | 0 | 1261 |
-| strategic-framing-filter.py | 0 | - | - | 0 | - | 0 | 1338 |
-| time-logic-gate.py | 0 | - | - | 0 | - | 0 | 1416 |
-| wwwd-gate.py | 0 | - | - | 0 | - | 0 | 1533 |
+| circuit.py | 9 | FM-016-hook-edit-no-record, FM-016-commit-no-record, FM-016-commit-claim-no-evidence, FM-016-shell-reply-no-evidence, FM-014-post-no-evidence, FM-013-headline-no-evidence, FM-019-commit-after-refused-edit, FM-019-edit-after-refused-edit, FM-017-no-evidence-anywhere | - | 0 | - | 0 | 4124 |
+| hard-lock.py | 1 | FM-012-append-to-protected | - | 0 | - | 0 | 2232 |
+| _solver_gate_hook.py | 0 | - | - | 0 | - | 0 | 2473 |
+| autopilot-allow.py | 0 | - | - | 0 | - | 0 | 2762 |
+| compression-claim-verification-gate.py | 0 | - | - | 0 | - | 0 | 1743 |
+| conflict-detector.py | 0 | - | - | 0 | - | 0 | 1814 |
+| directive-verb-action-class-gate.py | 0 | - | - | 0 | - | 0 | 1652 |
+| discretion-flag-warn-gate.py | 0 | - | - | 0 | - | 0 | 1617 |
+| entity-attribution-gate.py | 0 | - | - | 0 | - | 0 | 1629 |
+| entity-context-cross-reference.py | 0 | - | - | 0 | - | 0 | 1858 |
+| foundry-test-gate.py | 0 | - | - | 0 | - | 0 | 1129 |
+| hiero-gate.py | 0 | - | - | 0 | - | 0 | 1622 |
+| jarvis-design-goal-gate.py | 0 | - | - | 0 | - | 0 | 1672 |
+| memory-budget-gate.py | 0 | - | - | 0 | - | 0 | 1592 |
+| nda-eridu-gate.py | 0 | - | - | 0 | - | 0 | 1848 |
+| oversell-gate.py | 0 | - | - | 0 | - | 0 | 1469 |
+| partner-architecture-load-gate.py | 0 | - | - | 0 | - | 0 | 1652 |
+| partner-facing-additive-gate.py | 0 | - | - | 0 | - | 0 | 1122 |
+| partner-facing-substance-gate.py | 0 | - | - | 0 | - | 0 | 1647 |
+| research-before-capability-claim-gate.py | 0 | - | - | 0 | - | 0 | 1631 |
+| resource-cgroup-gate.py | 0 | - | - | 0 | - | 0 | 1289 |
+| strategic-framing-filter.py | 0 | - | - | 0 | - | 0 | 1632 |
+| time-logic-gate.py | 0 | - | - | 0 | - | 0 | 1727 |
+| wwwd-gate.py | 0 | - | - | 0 | - | 0 | 1879 |
 
 Hooks that neither denied nor warned on any case: _solver_gate_hook.py, autopilot-allow.py, compression-claim-verification-gate.py, conflict-detector.py, directive-verb-action-class-gate.py, discretion-flag-warn-gate.py, entity-attribution-gate.py, entity-context-cross-reference.py, foundry-test-gate.py, hiero-gate.py, jarvis-design-goal-gate.py, memory-budget-gate.py, nda-eridu-gate.py, oversell-gate.py, partner-architecture-load-gate.py, partner-facing-additive-gate.py, partner-facing-substance-gate.py, research-before-capability-claim-gate.py, resource-cgroup-gate.py, strategic-framing-filter.py, time-logic-gate.py, wwwd-gate.py. Quiet here means not exercised, not useless: the cases are minimal payloads built for the gates FAILURE-MODES names as fixes, advisory gates have size thresholds these payloads do not reach (oversell-gate skips text under 40 characters), and hooks that read memory through ~ see an empty sandbox. Each needs cases from its own failures before its value can be judged.
 

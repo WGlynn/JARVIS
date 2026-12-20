@@ -16,7 +16,7 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 **Why the safeguards missed it.** Tool calls in one batch run on after a refusal. Each gate judged its own call: the claim gate refused the edit correctly, and the commit had no fault of its own. No check looked at what the commit depended on. The first time, the lesson was stated in chat and not turned into a gate, so it recurred.
 
-**Fixed.** circuit.py refuses a git commit when a file edit earlier in the same assistant message came back as an error. Tested on the session's own transcript (it refuses both real commits and allows a batch whose edits landed) and by two eval cases.
+**Fixed.** circuit.py refuses a git commit, or a file edit, when a file edit earlier in the same assistant message came back as an error. The edit half came from a third instance the same evening, outside any commit: a state-log row and an as-of date landed for an SKB edit the claim gate had refused. Tested on the session's own transcript (it refuses both real commits and the SKB row, and allows a batch whose edits landed) and by four eval cases. An unrelated edit that shares a batch with a refused one is refused too; it costs one retry.
 
 **Not fixed.** Its scope is the newest assistant message; an edit refused in an earlier message is outside it. A commit made through a script that does not name git commit is not seen.
 
