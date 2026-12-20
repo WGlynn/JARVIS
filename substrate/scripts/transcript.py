@@ -99,11 +99,17 @@ def sizes(path):
     # Execution is not delivery (FM-007): hook_additional_context is what reached the model; hook_success
     # stdout is only recorded, and for tool and Stop events plain stdout never reaches the model.
     delivered, recorded, scripts, uses = collections.Counter(), collections.Counter(), collections.Counter(), {}
+    tags, edits = collections.Counter(), 0
     for i, d in rows(path):
         a = d.get("attachment") or {}
         if a.get("type") == "hook_additional_context":
             c = a.get("content")
-            delivered[a.get("hookEvent") or "?"] += len("".join(c) if isinstance(c, list) else str(c or ""))
+            body = "\n".join(c) if isinstance(c, list) else str(c or "")
+            delivered[a.get("hookEvent") or "?"] += len(body)
+            if a.get("hookEvent") in ("PreToolUse", "PostToolUse"):
+                # gate warnings open with a bracketed tag; counting them is how often each gate spoke, live
+                for t in re.findall(r"^\[([A-Z][A-Z0-9 \-]+?)(?:\]| -| —|:)", body, re.M):
+                    tags[a["hookEvent"] + " " + t.strip()] += 1
         elif a.get("type") == "hook_success":
             m = re.search(r"([\w.-]+\.py)", a.get("command", "") or "")
             recorded[(a.get("hookEvent") or "?") + " " + (m.group(1) if m else "(command not recorded)")] += \
@@ -111,6 +117,8 @@ def sizes(path):
         for b in (d.get("message") or {}).get("content") or [] if isinstance((d.get("message") or {}).get("content"), list) else []:
             if not isinstance(b, dict):
                 continue
+            if b.get("type") == "tool_use" and b.get("name") in ("Write", "Edit", "MultiEdit", "NotebookEdit"):
+                edits += 1
             if b.get("type") == "tool_use" and b.get("name") == "Bash":
                 m = re.search(r"([\w.-]+\.py)", (b.get("input") or {}).get("command", ""))
                 if m:
@@ -120,8 +128,9 @@ def sizes(path):
     for title, ctr in (("delivered to the model by hooks, per event", delivered),
                        ("hook stdout recorded, per event and script (SessionStart and UserPromptSubmit stdout reach "
                         "the model; tool and Stop stdout do not)", recorded),
-                       ("output of scripts run through Bash", scripts)):
-        print(f"{title}: {sum(ctr.values())} chars")
+                       ("output of scripts run through Bash", scripts),
+                       (f"gate warnings delivered, per tag ({edits} file edits in this transcript)", tags)):
+        print(f"{title}: {sum(ctr.values())} {'warnings' if ctr is tags else 'chars'}")
         for k, v in ctr.most_common(12):
             print(f"  {v:>8}  {k}")
 
