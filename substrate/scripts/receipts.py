@@ -62,9 +62,12 @@ NUM = re.compile(r"(?<![\w.\-/])\d[\d,]*(?:\.\d+)?(?![\w])")
 # Quantities checked at any size: multipliers, percentages and durations. The cutoff at 12 below skipped
 # exactly the small quantities that carried real errors ("about 1.8x" in FM-013, "five months" in
 # FM-014); found by the harness eval, 2026-12-20.
-_SMALL = r"(?:\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)"
-QTY = re.compile(r"(?<![\w.\-/])\d+(?:\.\d+)?\s?(?:x|×|%)(?!\w)|\b" + _SMALL +
-                 r"\s+(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?)\b", re.I)
+# A decimal takes a plural unit ("1.5 hours"), so "section 1.3 second half" is not a duration.
+_UNITS = r"(?:second|minute|hour|day|week|month|year)"
+QTY = re.compile(r"(?<![\w.\-/])\d+(?:\.\d+)?\s?(?:x|×|%)(?!\w)"
+                 r"|(?<![\w.])\d+\.\d+\s+" + _UNITS + r"s\b"
+                 r"|(?<![\w.])(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+"
+                 + _UNITS + r"s?\b", re.I)
 QUOTE = re.compile(r"[\"“]([^\"”\n]{3,200})[\"”]")
 
 

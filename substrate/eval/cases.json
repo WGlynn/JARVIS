@@ -173,6 +173,49 @@
    "known_gap": "FM-014 Not fixed: a number found in evidence passes even when the sentence generalizes past it."
   },
   {
+   "id": "FM-018-duration-is-checked",
+   "fm": "FM-018",
+   "type": "function",
+   "module": "{real}/.claude/bin/receipts.py",
+   "func": "atoms",
+   "args": [
+    "The guard refused 12 drafts in five months."
+   ],
+   "expect_value": [
+    [
+     "quantity",
+     "five months"
+    ]
+   ]
+  },
+  {
+   "id": "FM-018-multiplier-is-checked",
+   "fm": "FM-018",
+   "type": "function",
+   "module": "{real}/.claude/bin/receipts.py",
+   "func": "atoms",
+   "args": [
+    "The threshold is about 1.8x."
+   ],
+   "expect_value": [
+    [
+     "quantity",
+     "1.8x"
+    ]
+   ]
+  },
+  {
+   "id": "FM-018-section-number-not-a-duration",
+   "fm": "FM-018",
+   "type": "function",
+   "module": "{real}/.claude/bin/receipts.py",
+   "func": "atoms",
+   "args": [
+    "See research 1.3 second half."
+   ],
+   "expect_value": []
+  },
+  {
    "id": "FM-017-subagent-evidence-counted",
    "fm": "FM-017",
    "type": "hook",
