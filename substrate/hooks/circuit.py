@@ -61,42 +61,51 @@ def _log(rec):
 
 
 # ------------------------------------------------------------------ 1. decision gate
-def _is_decision(tool, inp, cfg):
-    acts = cfg.get("decision_actions", {})
+def _scopes(tool, inp, cfg):
+    """The kinds of decision this action carries (criteria.json "scopes"). Empty = not decision-bearing.
+    Core criteria apply on top of whatever is returned."""
+    scopes, out = cfg.get("scopes", {}), set()
     if tool in ("Write", "Edit"):
         fp = inp.get("file_path", "")
-        if _under(fp, acts.get("exempt_under", [])):
-            return False
-        if _under(fp, acts.get("any_write_to", [])):
-            return True
-        if tool == "Write" and not os.path.exists(fp) and _under(fp, acts.get("new_file_under", [])):
-            return True
-    if tool == "Bash":
+        if _under(fp, cfg.get("exempt_under", [])):
+            return out
+        out |= {name for name, s in scopes.items() if s.get("write_under") and _under(fp, s["write_under"])}
+        if out and _p(fp).endswith(tuple(scopes.get("code", {}).get("extensions", []))):
+            out.add("code")
+    elif tool == "Bash":
         cmd = inp.get("command", "")
-        return any(re.search(p, cmd) for p in acts.get("bash_patterns", []))
-    return False
+        out |= {name for name, s in scopes.items() if any(re.search(p, cmd) for p in s.get("bash", []))}
+    out |= {name for name, s in scopes.items() if tool in s.get("tools", [])}
+    return {s for s in out if scopes.get(s, {}).get("record_gated", True)}
 
 
-def _record_problems(cfg):
+def _required(cfg, scopes):
+    return [c for c in cfg["criteria"] if c["scope"] == "core" or c["scope"] in scopes]
+
+
+def _record_problems(cfg, required):
+    """Any decision record written in the freshness window that answers every required criterion passes."""
     d = os.path.expanduser(cfg.get("record_dir", "~/.claude/circuit/decisions"))
     fresh = cfg.get("fresh_minutes", 180) * 60
     files = [f for f in glob.glob(os.path.join(d, "*.md")) if time.time() - os.path.getmtime(f) <= fresh]
     if not files:
-        return None, [f"no decision record in the last {cfg.get('fresh_minutes', 180)} minutes"]
-    newest = max(files, key=os.path.getmtime)
-    text = open(newest, encoding="utf-8").read()
-    answers = dict(re.findall(r"^\s*-\s*([\w-]+):\s*(.+)$", text, re.M))
-    need = cfg.get("min_answer_chars", 12)
-    missing = [c["id"] for c in cfg["criteria"] if len(answers.get(c["id"], "").strip()) < need]
-    return newest, ([f"record {os.path.basename(newest)} does not answer: {', '.join(missing)}"] if missing else [])
+        return [c["id"] for c in required], f"no decision record in the last {cfg.get('fresh_minutes', 180)} minutes"
+    need, best = cfg.get("min_answer_chars", 12), None
+    for f in files:
+        answers = dict(re.findall(r"^\s*-\s*([\w-]+):\s*(.+)$", open(f, encoding="utf-8").read(), re.M))
+        missing = [c["id"] for c in required if len(answers.get(c["id"], "").strip()) < need]
+        if not missing:
+            return [], ""
+        if best is None or len(missing) < len(best[1]):
+            best = (f, missing)
+    return best[1], f"closest record {os.path.basename(best[0])} does not answer {len(best[1])}"
 
 
-def _decision_deny_text(cfg, problems):
-    qs = "\n".join(f"  - {c['id']}: {c['q']}" for c in cfg["criteria"])
-    return ("[CIRCUIT] This action carries a decision, so it goes through the criteria first. "
-            + "; ".join(problems)
-            + f".\nWrite a record in {cfg.get('record_dir')} (one file per decision) with a line "
-              f"'- <id>: <answer>' for every criterion:\n{qs}")
+def _decision_deny_text(cfg, scopes, missing, why):
+    qs = "\n".join(f"  - {c['id']}: {c['q']}" for c in cfg["criteria"] if c["id"] in missing)
+    return (f"[CIRCUIT] This action carries a decision (core + {', '.join(sorted(scopes))}), so it goes through "
+            f"the criteria first; {why}. Write a record in {cfg.get('record_dir')} (one file per decision) "
+            f"with a line '- <id>: <answer>' for each of these:\n{qs}")
 
 
 # ------------------------------------------------------------------ 2. claim receipts
@@ -118,10 +127,12 @@ def _new_sentences(tool, inp):
 
 
 def _commit_message(cmd):
-    m = re.search(r"<<\s*'?(\w+)'?\s*\n(.*?)\n\1\b", cmd, re.S)
-    if m and re.search(r"git\s+commit", cmd):
+    # only a heredoc or -m that feeds git commit on the same line; a script that merely mentions
+    # "git commit" in a string is not a commit message
+    m = re.search(r"(?:^|[;&|]\s*|\n\s*)git\s+(?:-C\s+\S+\s+)?commit\b[^\n]*<<\s*'?(\w+)'?\s*\n(.*?)\n\1\b", cmd, re.S)
+    if m:
         return m.group(2)
-    m = re.search(r"git\s+commit[^\n]*?-m\s+([\"'])(.*?)\1", cmd, re.S)
+    m = re.search(r"(?:^|[;&|]\s*|\n\s*)git\s+(?:-C\s+\S+\s+)?commit\b[^\n]*?-m\s+([\"'])(.*?)\1", cmd, re.S)
     return m.group(2) if m else ""
 
 
@@ -144,6 +155,26 @@ def _receipt_problems(tool, inp, transcript):
     if not sents:
         return []
     return receipts.check_sentences(sents, mode, receipts.evidence(transcript), receipts.registry() + extra)
+
+
+# ------------------------------------------------------------------ 2b. a new rule joins the circuit at birth
+def _unplaced_new_rule(tool, inp):
+    """A NEW rule-type memory file (feedback, primitive, protocol, principle) must already be placed:
+    listed in a criterion's "from" in criteria.json, or excluded with a reason in rules-map.json."""
+    fp = inp.get("file_path", "")
+    if tool != "Write" or os.path.exists(fp) or "/memory/" not in _p(fp) or not fp.endswith(".md"):
+        return None
+    sys.path.insert(0, os.path.join(HOME, ".claude", "circuit"))
+    import coverage
+    if coverage.rule_type(inp.get("content", "")) not in coverage.RULE_TYPES:
+        return None
+    stem = os.path.basename(fp)[:-3]
+    if stem in coverage.placements():
+        return None
+    return (f"[CIRCUIT] New rule '{stem}' has no place in the decision circuit. A primitive is a criterion, "
+            "not just a note: add the stem to the 'from' list of the criterion it belongs to in "
+            "~/.claude/circuit/criteria.json (or a new criterion), or exclude it with a reason in "
+            "rules-map.json, then write it.")
 
 
 # ------------------------------------------------------------------ 3. line endings
@@ -180,10 +211,14 @@ def main():
         le = _line_ending_problem(tool, inp)
         if le:
             reasons.append(le)
-        if _is_decision(tool, inp, cfg):
-            rec, probs = _record_problems(cfg)
-            if probs:
-                reasons.append(_decision_deny_text(cfg, probs))
+        nr = _unplaced_new_rule(tool, inp)
+        if nr:
+            reasons.append(nr)
+        scopes = _scopes(tool, inp, cfg)
+        if scopes:
+            missing, why = _record_problems(cfg, _required(cfg, scopes))
+            if missing:
+                reasons.append(_decision_deny_text(cfg, scopes, missing, why))
         rp = _receipt_problems(tool, inp, transcript)
         if rp:
             reasons.append("[CIRCUIT] Claims without receipts (add evidence with "

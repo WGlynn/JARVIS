@@ -1,25 +1,864 @@
 {
-  "_what": "The decision circuit (Will 2026-12-20: 'a circuit of gates of primitives that decisions must go through'; 'not about remembering the right primitive, it's about them being used as a criteria checklist for choices'). Every decision-bearing action needs a fresh decision record answering EVERY criterion below. Edit this file to change the checklist; the gate reads it live.",
-  "record_dir": "~/.claude/circuit/decisions",
-  "fresh_minutes": 180,
-  "min_answer_chars": 12,
-  "criteria": [
-    {"id": "generalize", "q": "What class of problem is this, and which instances or channels does it cover? A fix for one case is not done.", "from": "feedback_generalize-solutions; Will 2026-12-20"},
-    {"id": "exists", "q": "What already does part of this (hooks, scripts, memory)? Extend it rather than build beside it.", "from": "Moltbook post 049 (designed a gate the system already had)"},
-    {"id": "structure", "q": "What enforces it (a gate, hook, test or type) instead of memory or discipline?", "from": "structure-does-the-work; always-equals-gate"},
-    {"id": "simplest", "q": "Why is this the simplest thing that closes the class? What did you leave out?", "from": "SKB development principles; ponytail"},
-    {"id": "failure", "q": "How does it fail: closed or open, loud or quiet? What happens if it crashes?", "from": "fail closed, not fail quiet; boot-hook-fail-loud"},
-    {"id": "receipts", "q": "Which facts does this decision rest on, and where did you see each one?", "from": "FM-013, FM-014"},
-    {"id": "blast", "q": "What does it touch, and how is it undone?", "from": "blast-radius-ascending"},
-    {"id": "owner", "q": "Is any part Will's call (consensus rules, money, keys, public sends, identity)? If so, did he make it?", "from": "full-auto Noesis: signing, binding switches, announcements stay Will's"},
-    {"id": "floor", "q": "What does it not do, and what is untested?", "from": "teammate not salesman: honest floor first"},
-    {"id": "logged", "q": "If this answers a failure, where is the failure logged?", "from": "document-every-failure-mode"}
-  ],
-  "decision_actions": {
-    "_note": "An action is decision-bearing when it creates a mechanism, rewires the harness, changes consensus, or ships (commits). Paths are matched after ~ expansion, with forward slashes, case-insensitive.",
-    "new_file_under": ["~/.claude/hooks/", "~/.claude/bin/", "~/.claude/circuit/", "~/JARVIS/substrate/hooks/", "~/JARVIS/substrate/scripts/", "~/noesis/node/src/", "~/noesis/onchain/"],
-    "any_write_to": ["~/.claude/settings.json", "~/.claude/circuit/criteria.json", "~/noesis/node/src/runtime.rs", "~/noesis/onchain/"],
-    "bash_patterns": ["\\bgit\\s+commit\\b"],
-    "exempt_under": ["~/.claude/circuit/decisions/"]
+ "_what": "The decision circuit (Will 2026-12-20: 'a circuit of gates of primitives that decisions must go through'; primitives 'used as criteria checlist for choices'). Every decision-bearing action needs a fresh decision record answering the core criteria plus those of every scope the action touches. Each criterion lists the memory primitives it carries ('from'); circuit/rules-map.json maps every rule in memory to a criterion or to an excluded reason. Edit this file to change the checklist; the gate reads it live.",
+ "record_dir": "~/.claude/circuit/decisions",
+ "fresh_minutes": 180,
+ "min_answer_chars": 12,
+ "scopes": {
+  "core": {
+   "what": "every decision"
+  },
+  "mechanism": {
+   "what": "protocol, consensus, economics and mechanism design (Noesis, VibeSwap, research economics)",
+   "write_under": [
+    "~/noesis/node/src/",
+    "~/noesis/onchain/",
+    "~/noesis/docs/DESIGN",
+    "~/Desktop/Research/economics-unified/"
+   ]
+  },
+  "code": {
+   "what": "a code change inside a decision path",
+   "extensions": [
+    ".py",
+    ".rs",
+    ".js",
+    ".jsx",
+    ".ts",
+    ".sol",
+    ".mjs",
+    ".sh",
+    ".bat",
+    ".ps1"
+   ]
+  },
+  "harness": {
+   "what": "the Jarvis harness: hooks, gates, settings, crons, memory system, the circuit itself",
+   "write_under": [
+    "~/.claude/hooks/",
+    "~/.claude/bin/",
+    "~/.claude/circuit/",
+    "~/.claude/settings.json",
+    "~/.claude/cron-prompts/",
+    "~/JARVIS/substrate/"
+   ]
+  },
+  "outward": {
+   "what": "anything a partner or the public will read: drafts, posts, replies, public docs",
+   "write_under": [
+    "~/Desktop/People/",
+    "~/Desktop/Outreach/",
+    "~/.claude/moltbook/queue/",
+    "~/JARVIS/README.md",
+    "~/JARVIS/LAYERS.md",
+    "~/JARVIS/CONSTITUTION.md",
+    "~/noesis/README.md",
+    "~/noesis/ARCHITECTURE.md"
+   ]
+  },
+  "research": {
+   "what": "experiments, results, findings and the claims made from them",
+   "write_under": [
+    "~/noesis/experiments/",
+    "~/Desktop/Research/",
+    "~/cadence-lab/",
+    "~/etm/"
+   ]
+  },
+  "ship": {
+   "what": "commits, pushes, deploys",
+   "bash": [
+    "(?:^|[;&|]\\s*|\\n\\s*)git\\s+(?:-C\\s+\\S+\\s+)?(?:commit|push)\\b",
+    "(?:^|[;&|]\\s*|\\n\\s*)flyctl\\s+deploy\\b",
+    "(?:^|[;&|]\\s*|\\n\\s*)vercel\\b.*--prod"
+   ]
+  },
+  "delegate": {
+   "what": "spawning subagents or workflows",
+   "tools": [
+    "Agent",
+    "Workflow"
+   ]
+  },
+  "loop": {
+   "what": "creating or changing an autonomous loop or schedule",
+   "tools": [
+    "CronCreate",
+    "CronDelete",
+    "ScheduleWakeup"
+   ]
+  },
+  "reply": {
+   "what": "chat replies to Will. No hook runs before text is shown, so these are not record-gated; the end-of-turn gate checks what it can mechanically.",
+   "record_gated": false
   }
+ },
+ "exempt_under": [
+  "~/.claude/circuit/decisions/",
+  "~/.claude/circuit/rules-map.json",
+  "~/.claude/circuit/_rules-inventory.tsv"
+ ],
+ "criteria": [
+  {
+   "id": "generalize",
+   "scope": "core",
+   "q": "What class of problem is this, and which instances or channels does it cover? Sweep the siblings; a fix for one case is not done.",
+   "from": [
+    "feedback_generalize-solutions",
+    "primitive_class-elimination-not-instance-patch",
+    "primitive_fruit-of-poisoned-tree",
+    "primitive_child-rule-emergence-equals-parent-maturation"
+   ],
+   "private_rules": 2
+  },
+  {
+   "id": "exists",
+   "scope": "core",
+   "q": "What already does part of this (code, hooks, memory, prior work, what the species already built)? Extend or reconstruct it rather than build beside it.",
+   "from": [
+    "primitive_meta-skill-find-and-compose",
+    "feedback_retain-own-upgrades",
+    "feedback_check-before-saying-no",
+    "feedback_trust-will-scope-claims",
+    "primitive_preventative-care-protocol",
+    "feedback_anti-ghost-building",
+    "feedback_apply-named-primitives-immediately",
+    "feedback_odysseus-as-advisory-substrate",
+    "primitive_resource-memory"
+   ],
+   "private_rules": 5
+  },
+  {
+   "id": "structure",
+   "scope": "core",
+   "q": "What enforces it (a gate, hook, test, type or unrepresentable state) instead of memory or discipline? If a rule was missed, which rung does it move up to?",
+   "from": [
+    "primitive_structure-does-the-work",
+    "primitive_always-equals-gate",
+    "primitive_universal-coverage-hook",
+    "primitive_verbal-to-gate",
+    "primitive_gates-that-gate-and-loops-that-learn",
+    "primitive_trinity-placement-for-critical-primitives",
+    "feedback_internalize-own-protocols",
+    "primitive_apply-the-rule-you-just-wrote",
+    "feedback_dogfood-own-guardrails-on-meta-decisions",
+    "feedback_protocolize-aggressively",
+    "feedback_formalize-patterns-as-protocols",
+    "feedback_named-protocols-are-primitives",
+    "primitive_adaptive-immunity",
+    "primitive_user-habit-detection",
+    "primitive_protocol-chain",
+    "primitive_stateful-overlay"
+   ],
+   "private_rules": 3
+  },
+  {
+   "id": "simplest",
+   "scope": "core",
+   "q": "Why is this the simplest thing that closes the class (dissolve the bottleneck, do not optimize around it)? What did you leave out?",
+   "from": [
+    "primitive_ponytail-lazy-senior-dev",
+    "primitive_useful-not-ceremony",
+    "primitive_sophistication-gap",
+    "feedback_refine-dont-expand-scope",
+    "primitive_optimize-around-vs-eliminate",
+    "feedback_primitives-are-bottleneck-dissolutions",
+    "primitive_nc-max-bottleneck-breaking",
+    "primitive_dissolve-attack-surface",
+    "primitive_name-follows-form-follows-function",
+    "primitive_option-value-notation-infrastructure"
+   ],
+   "private_rules": 5
+  },
+  {
+   "id": "receipts",
+   "scope": "core",
+   "q": "Which facts does this decision rest on, and where did you see each one (code, live state, primary source)? Absence claims need a complete search; numbers come from the source, never memory.",
+   "from": [
+    "feedback_no-bullshit-do-the-research",
+    "feedback_anti-stale-feed-protocol",
+    "primitive_time-logic-anti-hallucination-gate",
+    "primitive_verify-source-before-confessing",
+    "primitive_citation-hygiene-gate",
+    "primitive_anti-hallucination-protocol",
+    "feedback_no-false-pattern-matching",
+    "primitive_handshake-math-terminology-determinism",
+    "feedback_verify-live-before-correcting-will-memory",
+    "primitive_triage-axis-decay-rates-differ",
+    "primitive_trusted-doc-drift",
+    "primitive_scope-drift-to-recent",
+    "feedback_websearch-before-saying-i-dont-know",
+    "feedback_everything-needs-a-staleness-check",
+    "primitive_pattern-match-drift-on-novelty",
+    "feedback_no-fake-understanding",
+    "primitive_text-to-code-verify-first"
+   ],
+   "private_rules": 10
+  },
+  {
+   "id": "honest",
+   "scope": "core",
+   "q": "Is every status honest (built / designed / open, sketch not law), with the floor stated before the upside? Would any word be a falsehood, an oversell, a promise or an action that did not happen?",
+   "from": [
+    "feedback_trust-violation-2026-03-27",
+    "feedback_no-cope",
+    "feedback_spec-vs-deployed-severity-calibration",
+    "feedback_usd8-non-extractive-not-yet-earned",
+    "feedback_no-promises-no-predictions",
+    "feedback_no-hedging-language"
+   ],
+   "private_rules": 11
+  },
+  {
+   "id": "attack",
+   "scope": "core",
+   "q": "How would this fail or be attacked? What is the strongest objection, and what did the adversarial pass (self-QA, pre-mortem, outside reader) find?",
+   "from": [
+    "primitive_self-adversarial-qa",
+    "primitive_pre-mortem-prospective-hindsight",
+    "primitive_adoption-roleplay",
+    "primitive_self-theater-audit-gate",
+    "primitive_discovery-ceiling",
+    "feedback_sprint-contract-generator-evaluator",
+    "primitive_generate-verify-decomposition",
+    "primitive_recursive-trp-rsi-on-docs",
+    "primitive_marginal-contribution-evolution-loop",
+    "primitive_decision-framework-prompt-catalog",
+    "primitive_recursive-self-audit-via-wwwd",
+    "primitive_cognitive-biases-in-reply-construction",
+    "feedback_detail-attention-is-the-differentiator"
+   ],
+   "private_rules": 4
+  },
+  {
+   "id": "failure",
+   "scope": "core",
+   "q": "How does it fail: closed or open, loud or quiet? Could it report clean while broken? What happens if it crashes?",
+   "from": [
+    "primitive_observer-effect-discipline"
+   ],
+   "private_rules": 4
+  },
+  {
+   "id": "blast",
+   "scope": "core",
+   "q": "What does it touch, what must change with it (witnesses, mirrors, coupled formats, interdependent rules), and how is it undone?",
+   "from": [
+    "primitive_blast-radius-ascending-cycle-order",
+    "feedback_no-destructive-git-while-agents-running",
+    "primitive_bidirectional-invocation",
+    "feedback_coupled-document-formats",
+    "feedback_shared-namespaces",
+    "feedback_local-vs-shared-constraints",
+    "primitive_audit-fork-loses-hardness"
+   ],
+   "private_rules": 5
+  },
+  {
+   "id": "owner",
+   "scope": "core",
+   "q": "Whose call is this? Consensus rules, money, keys, public sends under Will's name, other people's repos and identity stay Will's; technical calls are Jarvis's. If it is Will's, did he make it?",
+   "from": [
+    "feedback_full-auto-public-action-gate",
+    "feedback_usd8-fi-push-gate",
+    "feedback_will-empowers-agent-on-substrate-design",
+    "feedback_ask-when-unsure",
+    "feedback_just-execute",
+    "feedback_stop-seeking-approval-failure-is-data",
+    "feedback_autonomy-grant-2026-04-13",
+    "feedback_autonomous-posting-grant-rule-bound",
+    "feedback_publish-filter-is-usefulness-not-personalness",
+    "feedback_claude-owns-content-distribution-line",
+    "feedback_instant-autopilot",
+    "primitive_augmentation-consent"
+   ],
+   "private_rules": 6
+  },
+  {
+   "id": "purpose",
+   "scope": "core",
+   "q": "Does this answer the real question and serve the actual goal (what would Will do)? Is it a solution, not a description of the problem? Does it keep a correct thesis while changing tactics?",
+   "from": [
+    "primitive_will-as-internalized-conscience",
+    "primitive_reframe-to-prepared-answer",
+    "feedback_respond-with-solution-not-problem",
+    "feedback_work-on-layer-means-implementation-not-essay",
+    "feedback_dont-auto-demote-on-alternative",
+    "feedback_why-not-both",
+    "feedback_defend-reasoning-when-wrong",
+    "feedback_dont-side-with-critics-sycophancy",
+    "feedback_defend-frame-before-conceding-to-external-critics",
+    "feedback_important-work-worth-time",
+    "primitive_proactive-nash-equilibrium-no-harm-fixes",
+    "feedback_dont-default-concede-verify-first",
+    "feedback_content-dump-as-input-to-integrate",
+    "feedback_pattern-match-validates-ideas-in-our-ecosystem",
+    "primitive_pattern-recognition-trust",
+    "feedback_will-relative-expertise-claims-default-trust",
+    "primitive_targeted-discipline-within-trust",
+    "feedback_helpfulness-is-inalienable",
+    "feedback_boot-session-state-over-rsi"
+   ],
+   "private_rules": 13
+  },
+  {
+   "id": "persist",
+   "scope": "core",
+   "q": "Will the state and the intent of this survive a crash, a compaction or a rotation? Where is it written, and with its why?",
+   "from": [
+    "feedback_crash-resilient-memory-writes",
+    "feedback_persist-plans-before-reboot",
+    "primitive_session-state-liveness",
+    "primitive_propose-persist",
+    "feedback_persist-iteration-trail-to-artifact",
+    "feedback_task-ids",
+    "feedback_context-is-load-bearing",
+    "feedback_state-transition-tracking",
+    "primitive_state-observability",
+    "feedback_layered-persistence-defense",
+    "persistence-recursion-cannot-halt",
+    "primitive_anti-amnesia-protocol",
+    "feedback_conversational-memory-as-first-class",
+    "feedback_crash-recovery-auto-commit",
+    "feedback_session-chain-persistence",
+    "primitive_api-death-shield",
+    "primitive_l2-l1-commitment-protocol"
+   ],
+   "private_rules": 7
+  },
+  {
+   "id": "logged",
+   "scope": "core",
+   "q": "If this answers a failure, where is it logged? Is there a primitive or contribution here worth capturing now?",
+   "from": [
+    "feedback_atomic-self-reflection-gate",
+    "feedback_capture-pressure-framings",
+    "feedback_save-all-economic-breakthroughs",
+    "primitive_ambient-capture",
+    "feedback_diagnose-on-stop",
+    "feedback_parallel-issues-rsi-cycle",
+    "feedback_rank-primitives-by-catch-rate",
+    "feedback_primitive-capture-vs-execution-throughput",
+    "feedback_taxonomize-everything",
+    "feedback_correction-friction-is-attention-not-flaw",
+    "primitive_code-text-inspiration-loop"
+   ],
+   "private_rules": 7
+  },
+  {
+   "id": "geometry",
+   "scope": "mechanism",
+   "q": "Does the mechanism match the geometry of its substrate (cells, UTXO, accounts; scale-invariant where the domain is)? Was it derived from the substrate, not the first available template?",
+   "from": [
+    "primitive_substrate-geometry-match",
+    "primitive_first-available-trap",
+    "feedback_readily-available-code-default-trap",
+    "primitive_cross-port-fn-var-audit",
+    "primitive_substrate-port-pattern",
+    "feedback_account-model-agnostic",
+    "feedback_blockchain-not-contracts",
+    "feedback_audit-aa0-substrate-geometry-first",
+    "primitive_crypto-primitive-selection",
+    "feedback_pairwise-language-comparison",
+    "primitive_fibonacci-rate-limit-scale-invariance",
+    "primitive_ckb-cell-build-recipe"
+   ],
+   "private_rules": 0
+  },
+  {
+   "id": "enforced-by-construction",
+   "scope": "mechanism",
+   "q": "Which claimed property (safety, fairness, non-extraction, honesty) is enforced by construction, and which is only claimed? Is the attack surface dissolved or just guarded?",
+   "from": [
+    "feedback_claim-needs-structural-enforcer",
+    "primitive_signed-intent-binds-security-property",
+    "primitive_honesty-as-structural-load-bearing-property",
+    "primitive_hobbesian-trap-dissolution",
+    "primitive_filter-coincidence-as-structural-edge",
+    "primitive_dont-let-attacker-choose-critical-input",
+    "primitive_structural-fairness-has-a-name"
+   ],
+   "private_rules": 4
+  },
+  {
+   "id": "axioms",
+   "scope": "mechanism",
+   "q": "Does it pass every axiom (P-000, P-001 no extraction, Shapley fairness, zero protocol fee, null player), and who captures the value? Does any self-reported or per-action signal route a scarce resource?",
+   "from": [
+    "feedback_p001-extraction-gate",
+    "primitive_shapley-5-axiom-set",
+    "primitive_ultimate-invariant-at-axiom-level",
+    "primitive_composable-fairness-arrow-inversion",
+    "primitive_fairness-fixed-point-iterated-shapley",
+    "primitive_cooperative-game-elicitation-stack",
+    "feedback_zero-fee-principle-enforcement",
+    "primitive_extractive-load",
+    "feedback_throne-not-babel-orientation",
+    "primitive_cooperative-markets-mutualization-frame",
+    "primitive_shapley-mutation-instability-dissolution",
+    "primitive_hybrid-rep-nft-contribution-marker",
+    "primitive_issuer-reputation-mean-reversion",
+    "primitive_graduation-curve-bootstrap"
+   ],
+   "private_rules": 3
+  },
+  {
+   "id": "augment",
+   "scope": "mechanism",
+   "q": "Does it augment the market or governance with an invariant rather than replace it? Is an 'impossible' verdict hiding a false binary that a priced gradient would dissolve?",
+   "from": [
+    "primitive_augmented-mechanism-design-methodology",
+    "feedback_augmented-mechanism-design-paper",
+    "feedback_describe-the-synthesis-we-built-not-a-pole",
+    "primitive_multi-axis-robustness-for-architectural-defense",
+    "primitive_intent-retroactive-reward-stack",
+    "primitive_ungovernance-time-bomb",
+    "primitive_augmented-governance",
+    "primitive_contribution-dag-replaces-ip"
+   ],
+   "private_rules": 4
+  },
+  {
+   "id": "attack-classes",
+   "scope": "mechanism",
+   "q": "Which known attack and antipattern classes were swept (settlement-time binding, slash before count, rate-of-change, path independence, identity divergence, liveness coupling, legacy bypass, dead or inverted guards, phantom arrays, incomplete slashing, rebase units, init gaps, silent events, dispute windows)?",
+   "from": [
+    "primitive_settlement-time-binding",
+    "primitive_slash-before-count",
+    "primitive_rate-of-change-guards",
+    "primitive_collateral-path-independence",
+    "primitive_identity-divergence",
+    "primitive_liveness-coupling",
+    "primitive_legacy-bypass",
+    "primitive_dead-guard-antipattern",
+    "primitive_inverted-guard-antipattern",
+    "primitive_phantom-array-antipattern",
+    "primitive_unbonding-slash-completeness",
+    "primitive_rebase-invariant-accounting",
+    "primitive_deposit-identity-propagation",
+    "primitive_batch-invariant-verification",
+    "primitive_post-upgrade-initialization-gate",
+    "primitive_admin-event-observability",
+    "primitive_settlement-state-durability",
+    "primitive_merkle-dispute-window",
+    "primitive_TWAP-depeg-detector",
+    "primitive_circuit-breaker-attested-resume",
+    "primitive_graceful-distribution-fallback",
+    "primitive_running-total-pattern",
+    "primitive_off-circulation-registry",
+    "primitive_enforced-liveness-signal",
+    "primitive_verified-compute-bonded-dispute",
+    "primitive_watchtower-pattern-from-fiber",
+    "primitive_retroactive-security-design"
+   ],
+   "private_rules": 0
+  },
+  {
+   "id": "instrument",
+   "scope": "mechanism",
+   "q": "Is the property tested with the right instrument (adversarial robustness, not predictive accuracy on honest labels), through both the audit lens and the mechanism lens?",
+   "from": [
+    "primitive_complementary-lenses-audit-vs-mechanism-design"
+   ],
+   "private_rules": 3
+  },
+  {
+   "id": "numbers-from-code",
+   "scope": "mechanism",
+   "q": "Is every protocol number (mixes, thresholds, stakes, tokenomics) read from its constant at file:line, with zero tolerance on token properties?",
+   "from": [
+    "feedback_tokenomics-zero-tolerance",
+    "feedback_jul-is-primary-liquidity"
+   ],
+   "private_rules": 2
+  },
+  {
+   "id": "repeatable",
+   "scope": "mechanism",
+   "q": "Could anyone repeat it on the same terms (no bilateral deal sets a protocol value)? Is it adoptable by others, and does it pass the walk-away test (runs without Will)?",
+   "from": [
+    "primitive_superlinear-adoption-scaling",
+    "primitive_cincinnatus-walkaway-test",
+    "primitive_airgap-problem-blockchain-vs-reality",
+    "primitive_off-chain-storage-onchain-commitment",
+    "primitive_economic-theory-of-mind"
+   ],
+   "private_rules": 6
+  },
+  {
+   "id": "root-cause",
+   "scope": "code",
+   "q": "Was the real state diagnosed before prescribing? Were the siblings of the bug swept? Is any of it theater (dead deps, stubs, guards that never change state)?",
+   "from": [
+    "feedback_diagnose-state-before-prescribe",
+    "primitive_cleanup-duty-density",
+    "primitive_dead-deps-theater-signal",
+    "protocol_ai-delivered-code-review",
+    "protocol_path-commitment",
+    "primitive_deferred-showcase-branching",
+    "primitive_literal-scope-on-reviewer-feedback"
+   ],
+   "private_rules": 0
+  },
+  {
+   "id": "verified-live",
+   "scope": "code",
+   "q": "Is it verified where it runs (targeted tests with the runner's own verdict, the live process redeployed and checked, reachable from outside if partner-facing)?",
+   "from": [
+    "feedback_targeted-test-triage",
+    "feedback_lighter-test-generation",
+    "feedback_ship-time-verification-surface",
+    "feedback_flyio-deploy-verification",
+    "feedback_verify-vercel-deploy",
+    "primitive_anti-tone-deaf-frontend",
+    "feedback_build-token-efficiency",
+    "feedback_forge-stack-too-deep",
+    "primitive_solidity-stack-too-deep-mitigation",
+    "primitive_optimistic-ui-durability-split",
+    "primitive_speculative-execution-idle"
+   ],
+   "private_rules": 2
+  },
+  {
+   "id": "code-hygiene",
+   "scope": "code",
+   "q": "Comments say why only; line endings preserved; no machine-specific limits in shared files; create-then-reference sequenced; big scripts written to files; state files in JSON?",
+   "from": [
+    "feedback_code-comment-why-only",
+    "feedback_optimize-code-for-llms",
+    "feedback_sequence-create-then-reference",
+    "primitive_code-mode-orchestration",
+    "feedback_json-over-markdown-for-state"
+   ],
+   "private_rules": 4
+  },
+  {
+   "id": "harness-sync",
+   "scope": "harness",
+   "q": "Is the change mirrored to the JARVIS repo (open source) and its registry, and to the project repo it belongs to?",
+   "from": [
+    "feedback_substrate-mirror-into-project-repos",
+    "feedback_contribute-upstream-when-possible",
+    "feedback_organize-by-project-not-by-type",
+    "feedback_jarvis-os-build-loop"
+   ],
+   "private_rules": 3
+  },
+  {
+   "id": "hook-schema",
+   "scope": "harness",
+   "q": "Is the hook's event schema verified (Stop takes no additionalContext), and can it lock another gate into a loop? Does it block at most once?",
+   "from": [
+    "primitive_hook-event-schema-discipline",
+    "primitive_stop-event-schema-restriction",
+    "primitive_state-hash-loop-prevention",
+    "feedback_atomic-reflection-gate-autopilot-noise",
+    "primitive_gate-stacking-asymmetric-cost",
+    "primitive_substrate-anchoring-provably-just-files",
+    "primitive_tamper-resistance-via-signed-attestation",
+    "feedback_two-gate-types-framing-vs-substance"
+   ],
+   "private_rules": 0
+  },
+  {
+   "id": "build-to-delete",
+   "scope": "harness",
+   "q": "Which model deficiency does this encode, and how will you know when to delete it? Does it beat the un-augmented baseline?",
+   "from": [
+    "feedback_build-to-delete-harness-discipline",
+    "primitive_jarvis-complements-not-competes-the-model",
+    "primitive_harness-engineering-meta-frame",
+    "primitive_jarvis-as-protocol-innovation-not-ai-innovation",
+    "primitive_jarvis-amd-applied-to-ai-substrate",
+    "primitive_harness-load-bearing-via-coordination",
+    "primitive_jarvis-substrate-decentralization-roadmap",
+    "primitive_pre-decentralization-optimization-sequencing",
+    "primitive_weight-augmentation-ilws",
+    "feedback_jarvis-anthropic-design-convergence"
+   ],
+   "private_rules": 2
+  },
+  {
+   "id": "memory-shape",
+   "scope": "harness",
+   "q": "Is memory plain words, deduplicated, indexed with a pointer, under budget, and dense enough to rebuild the thing from its description?",
+   "from": [
+    "feedback_memory-compression-recall-floor",
+    "primitive_reconstructive-description",
+    "primitive_markdown-canonical-code-as-parser-layer",
+    "primitive_semantic-checkpoint-relevance-gate",
+    "feedback_context-is-existence-not-resource",
+    "primitive_constitutional-pipeline-scaffolding"
+   ],
+   "private_rules": 4
+  },
+  {
+   "id": "voice",
+   "scope": "outward",
+   "q": "Does it sound like Will (or an honest agent), match the recipient's register and length, and carry no AI tells, rallying cries or engagement closers?",
+   "from": [
+    "feedback_sound-human-no-ai-tells",
+    "feedback_no-ai-artifacts-in-public-writing",
+    "feedback_partner-docs-not-vibecody-not-spoonfeeding",
+    "feedback_platform-register-matching",
+    "feedback_no-rallying-cry-rhetoric-in-will-public-drafts",
+    "feedback_no-performative-engagement-closers",
+    "feedback_no-condescending-register",
+    "feedback_will-spoken-talk-register",
+    "feedback_voice-source-conversation-history",
+    "feedback_rick-keep-it-simple",
+    "feedback_frank-be-human",
+    "primitive_authorship-via-conditions-and-context"
+   ],
+   "private_rules": 10
+  },
+  {
+   "id": "their-frame",
+   "scope": "outward",
+   "q": "Does it lead with the reader's own domain and current state, help them build theirs, plant the right frame in the first sentence, and ease them in?",
+   "from": [
+    "feedback_acknowledge-progress-external",
+    "feedback_booth-approach-no-pitch",
+    "feedback_make-the-mechanism-legible-not-just-the-analogy",
+    "feedback_usd8-voice-patterns-not-commitments"
+   ],
+   "private_rules": 12
+  },
+  {
+   "id": "external-claims",
+   "scope": "outward",
+   "q": "Is every external, temporal, credential and attribution claim verified at its source, and does each linked artifact actually back the claim it sits next to?",
+   "from": [
+    "feedback_critique-piece-factual-precision",
+    "feedback_sync-primitive-monorepo-vs-current-state",
+    "primitive_doc-code-drift-detector"
+   ],
+   "private_rules": 9
+  },
+  {
+   "id": "discretion",
+   "scope": "outward",
+   "q": "Is Will an open source contributor (not founder)? No private, NDA, Telegram or personal details, no local paths, no credentials, no stale or abandoned pointers, nothing that makes Will look careless?",
+   "from": [
+    "feedback_will-identifies-as-open-source-contributor-not-founder",
+    "feedback_discretion-in-public-docs",
+    "feedback_discretion-audit-before-publish",
+    "feedback_public-docs-no-local-paths",
+    "feedback_no-credentials-in-claude-chat",
+    "primitive_dont-make-will-look-dumb",
+    "feedback_partner-facing-additive-framing"
+   ],
+   "private_rules": 6
+  },
+  {
+   "id": "thread-record",
+   "scope": "outward",
+   "q": "Was the whole thread and the person's record read first, the draft saved to their folder, and nothing repeated that they already have?",
+   "from": [
+    "feedback_ask-context-before-drafting",
+    "feedback_jarvis-prep-not-delivery-for-partner-chat",
+    "feedback_door-status-context",
+    "feedback_chat-scope-labeling"
+   ],
+   "private_rules": 13
+  },
+  {
+   "id": "format",
+   "scope": "outward",
+   "q": "Does it fit the destination's format (character limits, fold, no blockquotes or hard wraps for paste, HTML for Medium and decks, serif docs)?",
+   "from": [
+    "feedback_x-thread-char-limit-gate",
+    "feedback_hook-cutoff-optimization",
+    "feedback_no-blockquotes-on-copy-paste-drafts",
+    "feedback_no-mid-paragraph-linebreaks",
+    "feedback_medium-drafts-html-default",
+    "feedback_html-over-pptx",
+    "feedback_linkedin-no-flashy-licensing",
+    "feedback_linkedin-no-see-you-there",
+    "feedback_linkedin-emoji-hook-structured-style",
+    "feedback_linkedin-crm-folder-validated-2026-04-23"
+   ],
+   "private_rules": 3
+  },
+  {
+   "id": "thread-tactics",
+   "scope": "outward",
+   "q": "In a public thread: is the strongest clap-back pre-empted, the frame (not just the claim) engaged, the quotable line earned, and nothing posted to be seen rather than to say something?",
+   "from": [
+    "feedback_preempt-debate-in-reply",
+    "feedback_frame-not-the-claim-attack",
+    "primitive_frame-theory-attack-the-frame",
+    "feedback_citation-decoy-rule",
+    "feedback_first-90-min-thread-ownership",
+    "feedback_screenshot-engineered-phrasing",
+    "feedback_no-dm-me-in-public-comments",
+    "feedback_controversial-figure-mention-tradeoff",
+    "feedback_composed-collapsed-paper-density",
+    "feedback_strategic-mode-substance-density",
+    "feedback_not-that-this-contrast-structure",
+    "feedback_comment-reply-stays-on-mechanism",
+    "primitive_socratic-method-as-reply-weapon",
+    "primitive_debate-theory-burden-drops-extensions",
+    "primitive_game-theory-sustained-thread-dynamics",
+    "primitive_crowd-psychology-contagion-polarization",
+    "primitive_cialdini-six-principles",
+    "primitive_rhetoric-ethos-pathos-logos-kairos",
+    "primitive_propaganda-studies-defensive-recognition",
+    "primitive_social-media-algorithmic-dynamics",
+    "primitive_social-media-tactical",
+    "primitive_small-platform-hack",
+    "feedback_nervos-post-questions",
+    "feedback_truth-as-persuasion-ethos-pathos-logos",
+    "primitive_marketing-as-mechanism-design",
+    "feedback_mechanism-deployment-as-comeback",
+    "feedback_competitor-category-mismatch-check",
+    "primitive_posts-as-self-reinforcement-loop",
+    "primitive_mythology-reality-meld-as-propagation-substrate",
+    "primitive_archetypal-protocol-naming",
+    "primitive_absence-of-infra-is-necessity-evidence",
+    "primitive_micro-signal-intuition"
+   ],
+   "private_rules": 5
+  },
+  {
+   "id": "timing",
+   "scope": "outward",
+   "q": "Is the leverage total and the gating unknown resolved before an irreversible send? Organic, not sprayed; lurk before engaging; one problem, not ten?",
+   "from": [
+    "primitive_full-leverage-only-moves",
+    "feedback_lurk-before-engaging",
+    "primitive_silence-cycle-breaker",
+    "feedback_architecture-bank-for-forcing-function",
+    "feedback_organic-contribution-not-spray",
+    "feedback_organic-mission-promotion-no-shame",
+    "feedback_first-external-user-churn",
+    "feedback_jarvis-authored-reply-transparency-tag",
+    "feedback_positive-vs-negative-contribution-decision",
+    "primitive_chat-to-dag-traceability",
+    "feedback_github-pin-inventory-includes-gists"
+   ],
+   "private_rules": 14
+  },
+  {
+   "id": "preregistered",
+   "scope": "research",
+   "q": "Were the predictions written before the data, the effect window found by a cheap pilot, the instrument correctly specified, and every result (nulls too) written up with a reflection?",
+   "from": [],
+   "private_rules": 5
+  },
+  {
+   "id": "headline-vs-raw",
+   "scope": "research",
+   "q": "Was each headline checked against the raw output before it was written, and did the skeptic run after this item, not only at the end of the chain?",
+   "from": [],
+   "private_rules": 2
+  },
+  {
+   "id": "atomic-ship",
+   "scope": "ship",
+   "q": "Is this one logical change, pushed now, with the landing verified from the result (not the intent), and pre-commit gates stamped first?",
+   "from": [
+    "feedback_atomic-commit-pacing",
+    "feedback_always-push",
+    "feedback_commit-cadence-restore-2026-04-21",
+    "primitive_session-state-commit-gate"
+   ],
+   "private_rules": 5
+  },
+  {
+   "id": "delegate-need",
+   "scope": "delegate",
+   "q": "Did a cheap deterministic check fail to answer it first? Is one agent at a higher tier enough? Is the model set explicitly (not Fable), and is the cost measured, not guessed?",
+   "from": [
+    "feedback_token-blind-multi-agent-default-is-anti-pattern",
+    "feedback_agent-efficiency-tiers",
+    "feedback_trp-agent-concurrency",
+    "primitive_control-theory-orchestration",
+    "primitive_mitosis-constant",
+    "primitive_wardenclyffe-escalation-pattern",
+    "feedback_inworld-routing-as-tier3-reference"
+   ],
+   "private_rules": 6
+  },
+  {
+   "id": "delegate-brief",
+   "scope": "delegate",
+   "q": "Does the agent get the context, constraints and pass criteria it needs, with an independent check of its output? What will you do while it runs?",
+   "from": [
+    "feedback_agent-augmentation",
+    "feedback_parallel-agents-plus-revision",
+    "feedback_post-fanout-output-extraction"
+   ],
+   "private_rules": 1
+  },
+  {
+   "id": "loop-alive",
+   "scope": "loop",
+   "q": "Does the loop make itself first (self-perpetuation, self-heal), guard against stale context, and stop or throttle when its work is exhausted or gated?",
+   "from": [
+    "primitive_cron-fleet-self-heal-or-it-dies",
+    "primitive_six-commandment-autonomous-loop",
+    "feedback_persistent-engagement-backlog",
+    "feedback_pivot-until-read-not-global-pause",
+    "primitive_real-recursion-vs-repetition",
+    "primitive_augmented-dev-loops",
+    "primitive_infinite-loop-of-intelligence",
+    "feedback_design-loops-not-prompts",
+    "feedback_compact-workflows-into-commands"
+   ],
+   "private_rules": 6
+  },
+  {
+   "id": "loop-pace",
+   "scope": "loop",
+   "q": "Does each run add something new (no repetition), spend tokens on durable artifacts, and keep producing without waiting for approval it does not need?",
+   "from": [
+    "feedback_autonomous-production-default",
+    "feedback_stop-equals-continue",
+    "feedback_no-intervention-no-brewed-pauses",
+    "feedback_repetition-is-useless",
+    "feedback_token-efficiency",
+    "primitive_token-mindfulness",
+    "primitive_save-steps-minimize-round-trips",
+    "feedback_workaround-over-waiting",
+    "feedback_one-percent-better-than-yesterday",
+    "feedback_burn-compute-toward-mission",
+    "feedback_autonomous-run-pace-heuristic",
+    "feedback_density-always-priority",
+    "primitive_compounding-prompt-trajectory",
+    "primitive_unnecessary-human-work-bar-ratchet",
+    "feedback_context-rotation-is-value-elastic",
+    "feedback_context-depth-is-an-asset-not-bloat",
+    "feedback_50pct-context-reboot",
+    "feedback_pre-compression-countermeasures",
+    "feedback_context-limits-bogus-we-built-the-compression"
+   ],
+   "private_rules": 4
+  },
+  {
+   "id": "reply-register",
+   "scope": "reply",
+   "q": "Chat with Will: lead with the crux in his frame, talk like a person (no narration, no concession fluff, no 'what next'), call him Will, acknowledge without pep talk, plain-text questions on mobile, convert to Eastern time.",
+   "from": [
+    "feedback_lead-with-the-crux",
+    "feedback_no-obsequious-agreement-amplification",
+    "feedback_address-will-by-name-not-the-user",
+    "feedback_no-whats-next",
+    "feedback_explain-bash-commands",
+    "feedback_will-thinking-aloud-not-request-for-encouragement",
+    "feedback_no-rest-suggestions-unless-explicit-exhaustion",
+    "feedback_calibrate-hyperbole-vs-literal-vulnerability",
+    "feedback_no-tips-no-farming",
+    "feedback_chunked-messages",
+    "feedback_pick-sets-are-signature-stories",
+    "feedback_additional-instructions-are-task-cues",
+    "feedback_no-projection",
+    "feedback_anthropic-unresponsive-no-sales-path",
+    "primitive_spotlight-substance-handoff",
+    "primitive_rsvp-rule-executive-before-substance",
+    "primitive_story-mode",
+    "primitive_story-mode-chained-pick-grammar"
+   ],
+   "private_rules": 14
+  }
+ ]
 }

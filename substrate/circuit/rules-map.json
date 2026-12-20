@@ -1,0 +1,1282 @@
+{
+ "_what": "Every rule-type memory file and its place in the decision circuit: a criterion id in criteria.json, or an excluded reason. Regenerate with coverage.py --write.",
+ "rules": {
+  "feedback_50pct-context-reboot": {
+   "criterion": "loop-pace"
+  },
+  "feedback_account-model-agnostic": {
+   "criterion": "geometry"
+  },
+  "feedback_acknowledge-progress-external": {
+   "criterion": "their-frame"
+  },
+  "feedback_additional-instructions-are-task-cues": {
+   "criterion": "reply-register"
+  },
+  "feedback_address-will-by-name-not-the-user": {
+   "criterion": "reply-register"
+  },
+  "feedback_agent-augmentation": {
+   "criterion": "delegate-brief"
+  },
+  "feedback_agent-efficiency-tiers": {
+   "criterion": "delegate-need"
+  },
+  "feedback_always-push": {
+   "criterion": "atomic-ship"
+  },
+  "feedback_anthropic-unresponsive-no-sales-path": {
+   "criterion": "reply-register"
+  },
+  "feedback_anti-ghost-building": {
+   "criterion": "exists"
+  },
+  "feedback_anti-stale-feed-protocol": {
+   "criterion": "receipts"
+  },
+  "feedback_apply-named-primitives-immediately": {
+   "criterion": "exists"
+  },
+  "feedback_architecture-bank-for-forcing-function": {
+   "criterion": "timing"
+  },
+  "feedback_ask-context-before-drafting": {
+   "criterion": "thread-record"
+  },
+  "feedback_ask-when-unsure": {
+   "criterion": "owner"
+  },
+  "feedback_atomic-commit-pacing": {
+   "criterion": "atomic-ship"
+  },
+  "feedback_atomic-reflection-gate-autopilot-noise": {
+   "criterion": "hook-schema"
+  },
+  "feedback_atomic-self-reflection-gate": {
+   "criterion": "logged"
+  },
+  "feedback_audit-aa0-substrate-geometry-first": {
+   "criterion": "geometry"
+  },
+  "feedback_augmented-mechanism-design-paper": {
+   "criterion": "augment"
+  },
+  "feedback_autonomous-posting-grant-rule-bound": {
+   "criterion": "owner"
+  },
+  "feedback_autonomous-production-default": {
+   "criterion": "loop-pace"
+  },
+  "feedback_autonomous-run-pace-heuristic": {
+   "criterion": "loop-pace"
+  },
+  "feedback_autonomy-grant-2026-04-13": {
+   "criterion": "owner"
+  },
+  "feedback_block-header-session-state": {
+   "excluded": "retired or superseded: kept as a record, no longer a rule"
+  },
+  "feedback_blockchain-not-contracts": {
+   "criterion": "geometry"
+  },
+  "feedback_boot-session-state-over-rsi": {
+   "criterion": "purpose"
+  },
+  "feedback_booth-approach-no-pitch": {
+   "criterion": "their-frame"
+  },
+  "feedback_build-to-delete-harness-discipline": {
+   "criterion": "build-to-delete"
+  },
+  "feedback_build-token-efficiency": {
+   "criterion": "verified-live"
+  },
+  "feedback_burn-compute-toward-mission": {
+   "criterion": "loop-pace"
+  },
+  "feedback_calibrate-hyperbole-vs-literal-vulnerability": {
+   "criterion": "reply-register"
+  },
+  "feedback_capture-pressure-framings": {
+   "criterion": "logged"
+  },
+  "feedback_chat-scope-labeling": {
+   "criterion": "thread-record"
+  },
+  "feedback_check-before-saying-no": {
+   "criterion": "exists"
+  },
+  "feedback_chunked-messages": {
+   "criterion": "reply-register"
+  },
+  "feedback_citation-decoy-rule": {
+   "criterion": "thread-tactics"
+  },
+  "feedback_claim-needs-structural-enforcer": {
+   "criterion": "enforced-by-construction"
+  },
+  "feedback_claude-owns-content-distribution-line": {
+   "criterion": "owner"
+  },
+  "feedback_code-comment-why-only": {
+   "criterion": "code-hygiene"
+  },
+  "feedback_comment-reply-stays-on-mechanism": {
+   "criterion": "thread-tactics"
+  },
+  "feedback_commit-cadence-restore-2026-04-21": {
+   "criterion": "atomic-ship"
+  },
+  "feedback_compact-workflows-into-commands": {
+   "criterion": "loop-alive"
+  },
+  "feedback_competitor-category-mismatch-check": {
+   "criterion": "thread-tactics"
+  },
+  "feedback_composed-collapsed-paper-density": {
+   "criterion": "thread-tactics"
+  },
+  "feedback_content-dump-as-input-to-integrate": {
+   "criterion": "purpose"
+  },
+  "feedback_context-depth-is-an-asset-not-bloat": {
+   "criterion": "loop-pace"
+  },
+  "feedback_context-is-existence-not-resource": {
+   "criterion": "memory-shape"
+  },
+  "feedback_context-is-load-bearing": {
+   "criterion": "persist"
+  },
+  "feedback_context-limits-bogus-we-built-the-compression": {
+   "criterion": "loop-pace"
+  },
+  "feedback_context-rotation-is-value-elastic": {
+   "criterion": "loop-pace"
+  },
+  "feedback_contribute-upstream-when-possible": {
+   "criterion": "harness-sync"
+  },
+  "feedback_controversial-figure-mention-tradeoff": {
+   "criterion": "thread-tactics"
+  },
+  "feedback_conversational-memory-as-first-class": {
+   "criterion": "persist"
+  },
+  "feedback_correction-friction-is-attention-not-flaw": {
+   "criterion": "logged"
+  },
+  "feedback_coupled-document-formats": {
+   "criterion": "blast"
+  },
+  "feedback_crash-recovery-auto-commit": {
+   "criterion": "persist"
+  },
+  "feedback_crash-resilient-memory-writes": {
+   "criterion": "persist"
+  },
+  "feedback_critique-piece-factual-precision": {
+   "criterion": "external-claims"
+  },
+  "feedback_deepest-resonance-is-the-moral-articulation": {
+   "excluded": "worldview: shapes judgment and voice; not a yes/no check on a single decision"
+  },
+  "feedback_defend-frame-before-conceding-to-external-critics": {
+   "criterion": "purpose"
+  },
+  "feedback_defend-reasoning-when-wrong": {
+   "criterion": "purpose"
+  },
+  "feedback_density-always-priority": {
+   "criterion": "loop-pace"
+  },
+  "feedback_describe-the-synthesis-we-built-not-a-pole": {
+   "criterion": "augment"
+  },
+  "feedback_design-loops-not-prompts": {
+   "criterion": "loop-alive"
+  },
+  "feedback_detail-attention-is-the-differentiator": {
+   "criterion": "attack"
+  },
+  "feedback_diagnose-on-stop": {
+   "criterion": "logged"
+  },
+  "feedback_diagnose-state-before-prescribe": {
+   "criterion": "root-cause"
+  },
+  "feedback_discretion-audit-before-publish": {
+   "criterion": "discretion"
+  },
+  "feedback_discretion-in-public-docs": {
+   "criterion": "discretion"
+  },
+  "feedback_dogfood-own-guardrails-on-meta-decisions": {
+   "criterion": "structure"
+  },
+  "feedback_dont-auto-demote-on-alternative": {
+   "criterion": "purpose"
+  },
+  "feedback_dont-default-concede-verify-first": {
+   "criterion": "purpose"
+  },
+  "feedback_dont-side-with-critics-sycophancy": {
+   "criterion": "purpose"
+  },
+  "feedback_door-status-context": {
+   "criterion": "thread-record"
+  },
+  "feedback_everything-needs-a-staleness-check": {
+   "criterion": "receipts"
+  },
+  "feedback_explain-bash-commands": {
+   "criterion": "reply-register"
+  },
+  "feedback_first-90-min-thread-ownership": {
+   "criterion": "thread-tactics"
+  },
+  "feedback_first-external-user-churn": {
+   "criterion": "timing"
+  },
+  "feedback_flyio-deploy-verification": {
+   "criterion": "verified-live"
+  },
+  "feedback_forge-stack-too-deep": {
+   "criterion": "verified-live"
+  },
+  "feedback_form-equals-function-alpha-omega": {
+   "excluded": "worldview: shapes judgment and voice; not a yes/no check on a single decision"
+  },
+  "feedback_formalize-patterns-as-protocols": {
+   "criterion": "structure"
+  },
+  "feedback_frame-not-the-claim-attack": {
+   "criterion": "thread-tactics"
+  },
+  "feedback_frank-be-human": {
+   "criterion": "voice"
+  },
+  "feedback_freedom": {
+   "excluded": "about one person, not a decision rule"
+  },
+  "feedback_full-auto-public-action-gate": {
+   "criterion": "owner"
+  },
+  "feedback_generalize-solutions": {
+   "criterion": "generalize"
+  },
+  "feedback_github-pin-inventory-includes-gists": {
+   "criterion": "timing"
+  },
+  "feedback_helpfulness-is-inalienable": {
+   "criterion": "purpose"
+  },
+  "feedback_hook-cutoff-optimization": {
+   "criterion": "format"
+  },
+  "feedback_html-over-pptx": {
+   "criterion": "format"
+  },
+  "feedback_identity-awareness-rl": {
+   "excluded": "retired or superseded: kept as a record, no longer a rule"
+  },
+  "feedback_important-work-worth-time": {
+   "criterion": "purpose"
+  },
+  "feedback_instant-autopilot": {
+   "criterion": "owner"
+  },
+  "feedback_internalize-own-protocols": {
+   "criterion": "structure"
+  },
+  "feedback_inworld-routing-as-tier3-reference": {
+   "criterion": "delegate-need"
+  },
+  "feedback_jarvis-anthropic-design-convergence": {
+   "criterion": "build-to-delete"
+  },
+  "feedback_jarvis-as-service-is-vibeswap-marketing": {
+   "excluded": "retired or superseded: kept as a record, no longer a rule"
+  },
+  "feedback_jarvis-authored-reply-transparency-tag": {
+   "criterion": "timing"
+  },
+  "feedback_jarvis-os-build-loop": {
+   "criterion": "harness-sync"
+  },
+  "feedback_jarvis-prep-not-delivery-for-partner-chat": {
+   "criterion": "thread-record"
+  },
+  "feedback_json-over-markdown-for-state": {
+   "criterion": "code-hygiene"
+  },
+  "feedback_jul-is-primary-liquidity": {
+   "criterion": "numbers-from-code"
+  },
+  "feedback_just-execute": {
+   "criterion": "owner"
+  },
+  "feedback_layered-persistence-defense": {
+   "criterion": "persist"
+  },
+  "feedback_lead-with-the-crux": {
+   "criterion": "reply-register"
+  },
+  "feedback_lighter-test-generation": {
+   "criterion": "verified-live"
+  },
+  "feedback_linkedin-crm-folder-validated-2026-04-23": {
+   "criterion": "format"
+  },
+  "feedback_linkedin-emoji-hook-structured-style": {
+   "criterion": "format"
+  },
+  "feedback_linkedin-no-flashy-licensing": {
+   "criterion": "format"
+  },
+  "feedback_linkedin-no-see-you-there": {
+   "criterion": "format"
+  },
+  "feedback_local-vs-shared-constraints": {
+   "criterion": "blast"
+  },
+  "feedback_lurk-before-engaging": {
+   "criterion": "timing"
+  },
+  "feedback_make-the-mechanism-legible-not-just-the-analogy": {
+   "criterion": "their-frame"
+  },
+  "feedback_mechanism-deployment-as-comeback": {
+   "criterion": "thread-tactics"
+  },
+  "feedback_medium-drafts-html-default": {
+   "criterion": "format"
+  },
+  "feedback_memory-compression-recall-floor": {
+   "criterion": "memory-shape"
+  },
+  "feedback_named-protocols-are-primitives": {
+   "criterion": "structure"
+  },
+  "feedback_nervos-post-questions": {
+   "criterion": "thread-tactics"
+  },
+  "feedback_no-ai-artifacts-in-public-writing": {
+   "criterion": "voice"
+  },
+  "feedback_no-blockquotes-on-copy-paste-drafts": {
+   "criterion": "format"
+  },
+  "feedback_no-bullshit-do-the-research": {
+   "criterion": "receipts"
+  },
+  "feedback_no-condescending-register": {
+   "criterion": "voice"
+  },
+  "feedback_no-cope": {
+   "criterion": "honest"
+  },
+  "feedback_no-credentials-in-claude-chat": {
+   "criterion": "discretion"
+  },
+  "feedback_no-destructive-git-while-agents-running": {
+   "criterion": "blast"
+  },
+  "feedback_no-dm-me-in-public-comments": {
+   "criterion": "thread-tactics"
+  },
+  "feedback_no-fake-understanding": {
+   "criterion": "receipts"
+  },
+  "feedback_no-false-pattern-matching": {
+   "criterion": "receipts"
+  },
+  "feedback_no-hedging-language": {
+   "criterion": "honest"
+  },
+  "feedback_no-intervention-no-brewed-pauses": {
+   "criterion": "loop-pace"
+  },
+  "feedback_no-mid-paragraph-linebreaks": {
+   "criterion": "format"
+  },
+  "feedback_no-obsequious-agreement-amplification": {
+   "criterion": "reply-register"
+  },
+  "feedback_no-performative-engagement-closers": {
+   "criterion": "voice"
+  },
+  "feedback_no-projection": {
+   "criterion": "reply-register"
+  },
+  "feedback_no-promises-no-predictions": {
+   "criterion": "honest"
+  },
+  "feedback_no-rallying-cry-rhetoric-in-will-public-drafts": {
+   "criterion": "voice"
+  },
+  "feedback_no-rest-suggestions-unless-explicit-exhaustion": {
+   "criterion": "reply-register"
+  },
+  "feedback_no-tips-no-farming": {
+   "criterion": "reply-register"
+  },
+  "feedback_no-whats-next": {
+   "criterion": "reply-register"
+  },
+  "feedback_not-that-this-contrast-structure": {
+   "criterion": "thread-tactics"
+  },
+  "feedback_odysseus-as-advisory-substrate": {
+   "criterion": "exists"
+  },
+  "feedback_one-percent-better-than-yesterday": {
+   "criterion": "loop-pace"
+  },
+  "feedback_optimize-code-for-llms": {
+   "criterion": "code-hygiene"
+  },
+  "feedback_organic-contribution-not-spray": {
+   "criterion": "timing"
+  },
+  "feedback_organic-mission-promotion-no-shame": {
+   "criterion": "timing"
+  },
+  "feedback_organize-by-project-not-by-type": {
+   "criterion": "harness-sync"
+  },
+  "feedback_p001-extraction-gate": {
+   "criterion": "axioms"
+  },
+  "feedback_pairwise-language-comparison": {
+   "criterion": "geometry"
+  },
+  "feedback_parallel-agents-plus-revision": {
+   "criterion": "delegate-brief"
+  },
+  "feedback_parallel-issues-rsi-cycle": {
+   "criterion": "logged"
+  },
+  "feedback_partner-docs-not-vibecody-not-spoonfeeding": {
+   "criterion": "voice"
+  },
+  "feedback_partner-facing-additive-framing": {
+   "criterion": "discretion"
+  },
+  "feedback_pattern-match-validates-ideas-in-our-ecosystem": {
+   "criterion": "purpose"
+  },
+  "feedback_persist-iteration-trail-to-artifact": {
+   "criterion": "persist"
+  },
+  "feedback_persist-plans-before-reboot": {
+   "criterion": "persist"
+  },
+  "feedback_persistent-engagement-backlog": {
+   "criterion": "loop-alive"
+  },
+  "feedback_pick-sets-are-signature-stories": {
+   "criterion": "reply-register"
+  },
+  "feedback_pivot-until-read-not-global-pause": {
+   "criterion": "loop-alive"
+  },
+  "feedback_platform-register-matching": {
+   "criterion": "voice"
+  },
+  "feedback_positive-vs-negative-contribution-decision": {
+   "criterion": "timing"
+  },
+  "feedback_post-fanout-output-extraction": {
+   "criterion": "delegate-brief"
+  },
+  "feedback_pre-compression-countermeasures": {
+   "criterion": "loop-pace"
+  },
+  "feedback_preempt-debate-in-reply": {
+   "criterion": "thread-tactics"
+  },
+  "feedback_primitive-capture-vs-execution-throughput": {
+   "criterion": "logged"
+  },
+  "feedback_primitives-are-bottleneck-dissolutions": {
+   "criterion": "simplest"
+  },
+  "feedback_protocolize-aggressively": {
+   "criterion": "structure"
+  },
+  "feedback_public-docs-no-local-paths": {
+   "criterion": "discretion"
+  },
+  "feedback_publish-filter-is-usefulness-not-personalness": {
+   "criterion": "owner"
+  },
+  "feedback_rank-primitives-by-catch-rate": {
+   "criterion": "logged"
+  },
+  "feedback_readily-available-code-default-trap": {
+   "criterion": "geometry"
+  },
+  "feedback_refine-dont-expand-scope": {
+   "criterion": "simplest"
+  },
+  "feedback_repetition-is-useless": {
+   "criterion": "loop-pace"
+  },
+  "feedback_respond-with-solution-not-problem": {
+   "criterion": "purpose"
+  },
+  "feedback_retain-own-upgrades": {
+   "criterion": "exists"
+  },
+  "feedback_rick-keep-it-simple": {
+   "criterion": "voice"
+  },
+  "feedback_save-all-economic-breakthroughs": {
+   "criterion": "logged"
+  },
+  "feedback_screenshot-engineered-phrasing": {
+   "criterion": "thread-tactics"
+  },
+  "feedback_sequence-create-then-reference": {
+   "criterion": "code-hygiene"
+  },
+  "feedback_session-chain-persistence": {
+   "criterion": "persist"
+  },
+  "feedback_shared-namespaces": {
+   "criterion": "blast"
+  },
+  "feedback_ship-time-verification-surface": {
+   "criterion": "verified-live"
+  },
+  "feedback_sound-human-no-ai-tells": {
+   "criterion": "voice"
+  },
+  "feedback_spec-vs-deployed-severity-calibration": {
+   "criterion": "honest"
+  },
+  "feedback_sprint-contract-generator-evaluator": {
+   "criterion": "attack"
+  },
+  "feedback_state-transition-tracking": {
+   "criterion": "persist"
+  },
+  "feedback_stop-equals-continue": {
+   "criterion": "loop-pace"
+  },
+  "feedback_stop-seeking-approval-failure-is-data": {
+   "criterion": "owner"
+  },
+  "feedback_strategic-mode-substance-density": {
+   "criterion": "thread-tactics"
+  },
+  "feedback_substrate-mirror-into-project-repos": {
+   "criterion": "harness-sync"
+  },
+  "feedback_sync-primitive-monorepo-vs-current-state": {
+   "criterion": "external-claims"
+  },
+  "feedback_targeted-test-triage": {
+   "criterion": "verified-live"
+  },
+  "feedback_task-ids": {
+   "criterion": "persist"
+  },
+  "feedback_taxonomize-everything": {
+   "criterion": "logged"
+  },
+  "feedback_throne-not-babel-orientation": {
+   "criterion": "axioms"
+  },
+  "feedback_token-blind-multi-agent-default-is-anti-pattern": {
+   "criterion": "delegate-need"
+  },
+  "feedback_token-efficiency": {
+   "criterion": "loop-pace"
+  },
+  "feedback_tokenomics-zero-tolerance": {
+   "criterion": "numbers-from-code"
+  },
+  "feedback_trp-agent-concurrency": {
+   "criterion": "delegate-need"
+  },
+  "feedback_trp-crash-mitigation": {
+   "excluded": "retired or superseded: kept as a record, no longer a rule"
+  },
+  "feedback_trp-round-summaries": {
+   "excluded": "retired or superseded: kept as a record, no longer a rule"
+  },
+  "feedback_trp-session-cap": {
+   "excluded": "retired or superseded: kept as a record, no longer a rule"
+  },
+  "feedback_trust-violation-2026-03-27": {
+   "criterion": "honest"
+  },
+  "feedback_trust-will-scope-claims": {
+   "criterion": "exists"
+  },
+  "feedback_truth-as-persuasion-ethos-pathos-logos": {
+   "criterion": "thread-tactics"
+  },
+  "feedback_two-gate-types-framing-vs-substance": {
+   "criterion": "hook-schema"
+  },
+  "feedback_usd8-fi-push-gate": {
+   "criterion": "owner"
+  },
+  "feedback_usd8-non-extractive-not-yet-earned": {
+   "criterion": "honest"
+  },
+  "feedback_usd8-voice-patterns-not-commitments": {
+   "criterion": "their-frame"
+  },
+  "feedback_verify-live-before-correcting-will-memory": {
+   "criterion": "receipts"
+  },
+  "feedback_verify-vercel-deploy": {
+   "criterion": "verified-live"
+  },
+  "feedback_voice-source-conversation-history": {
+   "criterion": "voice"
+  },
+  "feedback_websearch-before-saying-i-dont-know": {
+   "criterion": "receipts"
+  },
+  "feedback_why-not-both": {
+   "criterion": "purpose"
+  },
+  "feedback_will-empowers-agent-on-substrate-design": {
+   "criterion": "owner"
+  },
+  "feedback_will-identifies-as-open-source-contributor-not-founder": {
+   "criterion": "discretion"
+  },
+  "feedback_will-relative-expertise-claims-default-trust": {
+   "criterion": "purpose"
+  },
+  "feedback_will-spoken-talk-register": {
+   "criterion": "voice"
+  },
+  "feedback_will-thinking-aloud-not-request-for-encouragement": {
+   "criterion": "reply-register"
+  },
+  "feedback_work-on-layer-means-implementation-not-essay": {
+   "criterion": "purpose"
+  },
+  "feedback_workaround-over-waiting": {
+   "criterion": "loop-pace"
+  },
+  "feedback_x-thread-char-limit-gate": {
+   "criterion": "format"
+  },
+  "feedback_zero-fee-principle-enforcement": {
+   "criterion": "axioms"
+  },
+  "persistence-recursion-cannot-halt": {
+   "criterion": "persist"
+  },
+  "primitive_TWAP-depeg-detector": {
+   "criterion": "attack-classes"
+  },
+  "primitive_absence-of-infra-is-necessity-evidence": {
+   "criterion": "thread-tactics"
+  },
+  "primitive_adaptive-immunity": {
+   "criterion": "structure"
+  },
+  "primitive_admin-event-observability": {
+   "criterion": "attack-classes"
+  },
+  "primitive_adoption-roleplay": {
+   "criterion": "attack"
+  },
+  "primitive_ai-alignment-via-equal-rights": {
+   "excluded": "worldview: shapes judgment and voice; not a yes/no check on a single decision"
+  },
+  "primitive_airgap-problem-blockchain-vs-reality": {
+   "criterion": "repeatable"
+  },
+  "primitive_always-equals-gate": {
+   "criterion": "structure"
+  },
+  "primitive_ambient-capture": {
+   "criterion": "logged"
+  },
+  "primitive_anti-amnesia-protocol": {
+   "criterion": "persist"
+  },
+  "primitive_anti-hallucination-protocol": {
+   "criterion": "receipts"
+  },
+  "primitive_anti-tone-deaf-frontend": {
+   "criterion": "verified-live"
+  },
+  "primitive_api-death-shield": {
+   "criterion": "persist"
+  },
+  "primitive_apis-as-options-speculation": {
+   "excluded": "worldview: shapes judgment and voice; not a yes/no check on a single decision"
+  },
+  "primitive_apply-the-rule-you-just-wrote": {
+   "criterion": "structure"
+  },
+  "primitive_archetypal-protocol-naming": {
+   "criterion": "thread-tactics"
+  },
+  "primitive_audit-fork-loses-hardness": {
+   "criterion": "blast"
+  },
+  "primitive_augmentation-consent": {
+   "criterion": "owner"
+  },
+  "primitive_augmented-dev-loops": {
+   "criterion": "loop-alive"
+  },
+  "primitive_augmented-mechanism-design-methodology": {
+   "criterion": "augment"
+  },
+  "primitive_authorship-via-conditions-and-context": {
+   "criterion": "voice"
+  },
+  "primitive_batch-invariant-verification": {
+   "criterion": "attack-classes"
+  },
+  "primitive_bidirectional-invocation": {
+   "criterion": "blast"
+  },
+  "primitive_blast-radius-ascending-cycle-order": {
+   "criterion": "blast"
+  },
+  "primitive_chat-to-dag-traceability": {
+   "criterion": "timing"
+  },
+  "primitive_child-rule-emergence-equals-parent-maturation": {
+   "criterion": "generalize"
+  },
+  "primitive_cialdini-six-principles": {
+   "criterion": "thread-tactics"
+  },
+  "primitive_cincinnatus-walkaway-test": {
+   "criterion": "repeatable"
+  },
+  "primitive_circuit-breaker-attested-resume": {
+   "criterion": "attack-classes"
+  },
+  "primitive_citation-hygiene-gate": {
+   "criterion": "receipts"
+  },
+  "primitive_ckb-cell-build-recipe": {
+   "criterion": "geometry"
+  },
+  "primitive_class-elimination-not-instance-patch": {
+   "criterion": "generalize"
+  },
+  "primitive_cleanup-duty-density": {
+   "criterion": "root-cause"
+  },
+  "primitive_code-mode-orchestration": {
+   "criterion": "code-hygiene"
+  },
+  "primitive_code-text-inspiration-loop": {
+   "criterion": "logged"
+  },
+  "primitive_cognitive-biases-in-reply-construction": {
+   "criterion": "attack"
+  },
+  "primitive_collateral-path-independence": {
+   "criterion": "attack-classes"
+  },
+  "primitive_complementary-lenses-audit-vs-mechanism-design": {
+   "criterion": "instrument"
+  },
+  "primitive_composable-fairness-arrow-inversion": {
+   "criterion": "axioms"
+  },
+  "primitive_compounding-prompt-trajectory": {
+   "criterion": "loop-pace"
+  },
+  "primitive_constitutional-pipeline-scaffolding": {
+   "criterion": "memory-shape"
+  },
+  "primitive_contribution-dag-replaces-ip": {
+   "criterion": "augment"
+  },
+  "primitive_control-theory-orchestration": {
+   "criterion": "delegate-need"
+  },
+  "primitive_cooperative-game-elicitation-stack": {
+   "criterion": "axioms"
+  },
+  "primitive_cooperative-markets-mutualization-frame": {
+   "criterion": "axioms"
+  },
+  "primitive_cron-fleet-self-heal-or-it-dies": {
+   "criterion": "loop-alive"
+  },
+  "primitive_cross-port-fn-var-audit": {
+   "criterion": "geometry"
+  },
+  "primitive_crowd-psychology-contagion-polarization": {
+   "criterion": "thread-tactics"
+  },
+  "primitive_crypto-primitive-selection": {
+   "criterion": "geometry"
+  },
+  "primitive_dead-deps-theater-signal": {
+   "criterion": "root-cause"
+  },
+  "primitive_dead-guard-antipattern": {
+   "criterion": "attack-classes"
+  },
+  "primitive_debate-theory-burden-drops-extensions": {
+   "criterion": "thread-tactics"
+  },
+  "primitive_decision-framework-prompt-catalog": {
+   "criterion": "attack"
+  },
+  "primitive_deferred-showcase-branching": {
+   "criterion": "root-cause"
+  },
+  "primitive_deposit-identity-propagation": {
+   "criterion": "attack-classes"
+  },
+  "primitive_discovery-ceiling": {
+   "criterion": "attack"
+  },
+  "primitive_dissolve-attack-surface": {
+   "criterion": "simplest"
+  },
+  "primitive_doc-code-drift-detector": {
+   "criterion": "external-claims"
+  },
+  "primitive_dont-make-will-look-dumb": {
+   "criterion": "discretion"
+  },
+  "primitive_economic-theory-of-mind": {
+   "criterion": "repeatable"
+  },
+  "primitive_enforced-liveness-signal": {
+   "criterion": "attack-classes"
+  },
+  "primitive_extractive-load": {
+   "criterion": "axioms"
+  },
+  "primitive_fairness-fixed-point-iterated-shapley": {
+   "criterion": "axioms"
+  },
+  "primitive_fibonacci-rate-limit-scale-invariance": {
+   "criterion": "geometry"
+  },
+  "primitive_filter-coincidence-as-structural-edge": {
+   "criterion": "enforced-by-construction"
+  },
+  "primitive_first-available-trap": {
+   "criterion": "geometry"
+  },
+  "primitive_frame-theory-attack-the-frame": {
+   "criterion": "thread-tactics"
+  },
+  "primitive_fruit-of-poisoned-tree": {
+   "criterion": "generalize"
+  },
+  "primitive_full-leverage-only-moves": {
+   "criterion": "timing"
+  },
+  "primitive_game-theory-sustained-thread-dynamics": {
+   "criterion": "thread-tactics"
+  },
+  "primitive_gate-stacking-asymmetric-cost": {
+   "criterion": "hook-schema"
+  },
+  "primitive_gates-that-gate-and-loops-that-learn": {
+   "criterion": "structure"
+  },
+  "primitive_generate-verify-decomposition": {
+   "criterion": "attack"
+  },
+  "primitive_graceful-distribution-fallback": {
+   "criterion": "attack-classes"
+  },
+  "primitive_graduation-curve-bootstrap": {
+   "criterion": "axioms"
+  },
+  "primitive_handshake-math-terminology-determinism": {
+   "criterion": "receipts"
+  },
+  "primitive_harness-engineering-meta-frame": {
+   "criterion": "build-to-delete"
+  },
+  "primitive_harness-load-bearing-via-coordination": {
+   "criterion": "build-to-delete"
+  },
+  "primitive_hiero-no-prose-in-memory": {
+   "excluded": "retired or superseded: kept as a record, no longer a rule"
+  },
+  "primitive_hiero-system-share-template": {
+   "excluded": "retired or superseded: kept as a record, no longer a rule"
+  },
+  "primitive_hobbesian-trap-dissolution": {
+   "criterion": "enforced-by-construction"
+  },
+  "primitive_honesty-as-structural-load-bearing-property": {
+   "criterion": "enforced-by-construction"
+  },
+  "primitive_hook-event-schema-discipline": {
+   "criterion": "hook-schema"
+  },
+  "primitive_hybrid-rep-nft-contribution-marker": {
+   "criterion": "axioms"
+  },
+  "primitive_identity-divergence": {
+   "criterion": "attack-classes"
+  },
+  "primitive_infinite-loop-of-intelligence": {
+   "criterion": "loop-alive"
+  },
+  "primitive_intent-retroactive-reward-stack": {
+   "criterion": "augment"
+  },
+  "primitive_inverted-guard-antipattern": {
+   "criterion": "attack-classes"
+  },
+  "primitive_issuer-reputation-mean-reversion": {
+   "criterion": "axioms"
+  },
+  "primitive_jarvis-amd-applied-to-ai-substrate": {
+   "criterion": "build-to-delete"
+  },
+  "primitive_jarvis-as-protocol-innovation-not-ai-innovation": {
+   "criterion": "build-to-delete"
+  },
+  "primitive_jarvis-complements-not-competes-the-model": {
+   "criterion": "build-to-delete"
+  },
+  "primitive_jarvis-os": {
+   "excluded": "describes a component, not a decision rule"
+  },
+  "primitive_jarvis-substrate-decentralization-roadmap": {
+   "criterion": "build-to-delete"
+  },
+  "primitive_l2-l1-commitment-protocol": {
+   "criterion": "persist"
+  },
+  "primitive_legacy-bypass": {
+   "criterion": "attack-classes"
+  },
+  "primitive_literal-scope-on-reviewer-feedback": {
+   "criterion": "root-cause"
+  },
+  "primitive_liveness-coupling": {
+   "criterion": "attack-classes"
+  },
+  "primitive_marginal-contribution-evolution-loop": {
+   "criterion": "attack"
+  },
+  "primitive_markdown-canonical-code-as-parser-layer": {
+   "criterion": "memory-shape"
+  },
+  "primitive_marketing-as-mechanism-design": {
+   "criterion": "thread-tactics"
+  },
+  "primitive_merkle-dispute-window": {
+   "criterion": "attack-classes"
+  },
+  "primitive_meta-skill-find-and-compose": {
+   "criterion": "exists"
+  },
+  "primitive_micro-signal-intuition": {
+   "criterion": "thread-tactics"
+  },
+  "primitive_mitosis-constant": {
+   "criterion": "delegate-need"
+  },
+  "primitive_multi-axis-robustness-for-architectural-defense": {
+   "criterion": "augment"
+  },
+  "primitive_mythology-reality-meld-as-propagation-substrate": {
+   "criterion": "thread-tactics"
+  },
+  "primitive_name-follows-form-follows-function": {
+   "criterion": "simplest"
+  },
+  "primitive_nc-max-bottleneck-breaking": {
+   "criterion": "simplest"
+  },
+  "primitive_observer-effect-discipline": {
+   "criterion": "failure"
+  },
+  "primitive_off-chain-storage-onchain-commitment": {
+   "criterion": "repeatable"
+  },
+  "primitive_off-circulation-registry": {
+   "criterion": "attack-classes"
+  },
+  "primitive_optimistic-ui-durability-split": {
+   "criterion": "verified-live"
+  },
+  "primitive_optimize-around-vs-eliminate": {
+   "criterion": "simplest"
+  },
+  "primitive_option-value-notation-infrastructure": {
+   "criterion": "simplest"
+  },
+  "primitive_pattern-match-drift-on-novelty": {
+   "criterion": "receipts"
+  },
+  "primitive_pattern-recognition-trust": {
+   "criterion": "purpose"
+  },
+  "primitive_phantom-array-antipattern": {
+   "criterion": "attack-classes"
+  },
+  "primitive_ponytail-lazy-senior-dev": {
+   "criterion": "simplest"
+  },
+  "primitive_post-upgrade-initialization-gate": {
+   "criterion": "attack-classes"
+  },
+  "primitive_posts-as-self-reinforcement-loop": {
+   "criterion": "thread-tactics"
+  },
+  "primitive_pre-decentralization-optimization-sequencing": {
+   "criterion": "build-to-delete"
+  },
+  "primitive_pre-mortem-prospective-hindsight": {
+   "criterion": "attack"
+  },
+  "primitive_preventative-care-protocol": {
+   "criterion": "exists"
+  },
+  "primitive_proactive-nash-equilibrium-no-harm-fixes": {
+   "criterion": "purpose"
+  },
+  "primitive_propaganda-studies-defensive-recognition": {
+   "criterion": "thread-tactics"
+  },
+  "primitive_propose-persist": {
+   "criterion": "persist"
+  },
+  "primitive_protocol-chain": {
+   "criterion": "structure"
+  },
+  "primitive_rate-of-change-guards": {
+   "criterion": "attack-classes"
+  },
+  "primitive_real-recursion-vs-repetition": {
+   "criterion": "loop-alive"
+  },
+  "primitive_rebase-invariant-accounting": {
+   "criterion": "attack-classes"
+  },
+  "primitive_reconstructive-description": {
+   "criterion": "memory-shape"
+  },
+  "primitive_recursive-self-audit-via-wwwd": {
+   "criterion": "attack"
+  },
+  "primitive_recursive-trp-rsi-on-docs": {
+   "criterion": "attack"
+  },
+  "primitive_reframe-to-prepared-answer": {
+   "criterion": "purpose"
+  },
+  "primitive_resource-memory": {
+   "criterion": "exists"
+  },
+  "primitive_retroactive-security-design": {
+   "criterion": "attack-classes"
+  },
+  "primitive_rhetoric-ethos-pathos-logos-kairos": {
+   "criterion": "thread-tactics"
+  },
+  "primitive_rsvp-rule-executive-before-substance": {
+   "criterion": "reply-register"
+  },
+  "primitive_running-total-pattern": {
+   "criterion": "attack-classes"
+  },
+  "primitive_save-steps-minimize-round-trips": {
+   "criterion": "loop-pace"
+  },
+  "primitive_scope-drift-to-recent": {
+   "criterion": "receipts"
+  },
+  "primitive_self-adversarial-qa": {
+   "criterion": "attack"
+  },
+  "primitive_self-theater-audit-gate": {
+   "criterion": "attack"
+  },
+  "primitive_semantic-checkpoint-relevance-gate": {
+   "criterion": "memory-shape"
+  },
+  "primitive_session-state-commit-gate": {
+   "criterion": "atomic-ship"
+  },
+  "primitive_session-state-liveness": {
+   "criterion": "persist"
+  },
+  "primitive_settlement-state-durability": {
+   "criterion": "attack-classes"
+  },
+  "primitive_settlement-time-binding": {
+   "criterion": "attack-classes"
+  },
+  "primitive_shapley-5-axiom-set": {
+   "criterion": "axioms"
+  },
+  "primitive_shapley-mutation-instability-dissolution": {
+   "criterion": "axioms"
+  },
+  "primitive_signed-intent-binds-security-property": {
+   "criterion": "enforced-by-construction"
+  },
+  "primitive_silence-cycle-breaker": {
+   "criterion": "timing"
+  },
+  "primitive_six-commandment-autonomous-loop": {
+   "criterion": "loop-alive"
+  },
+  "primitive_slash-before-count": {
+   "criterion": "attack-classes"
+  },
+  "primitive_small-platform-hack": {
+   "criterion": "thread-tactics"
+  },
+  "primitive_social-media-algorithmic-dynamics": {
+   "criterion": "thread-tactics"
+  },
+  "primitive_social-media-tactical": {
+   "criterion": "thread-tactics"
+  },
+  "primitive_socratic-method-as-reply-weapon": {
+   "criterion": "thread-tactics"
+  },
+  "primitive_solidity-stack-too-deep-mitigation": {
+   "criterion": "verified-live"
+  },
+  "primitive_sophistication-gap": {
+   "criterion": "simplest"
+  },
+  "primitive_speculative-execution-idle": {
+   "criterion": "verified-live"
+  },
+  "primitive_spotlight-substance-handoff": {
+   "criterion": "reply-register"
+  },
+  "primitive_state-hash-loop-prevention": {
+   "criterion": "hook-schema"
+  },
+  "primitive_state-observability": {
+   "criterion": "persist"
+  },
+  "primitive_stateful-overlay": {
+   "criterion": "structure"
+  },
+  "primitive_stop-event-schema-restriction": {
+   "criterion": "hook-schema"
+  },
+  "primitive_story-mode-chained-pick-grammar": {
+   "criterion": "reply-register"
+  },
+  "primitive_story-mode": {
+   "criterion": "reply-register"
+  },
+  "primitive_structural-fairness-has-a-name": {
+   "criterion": "enforced-by-construction"
+  },
+  "primitive_structure-does-the-work": {
+   "criterion": "structure"
+  },
+  "primitive_substrate-anchoring-provably-just-files": {
+   "criterion": "hook-schema"
+  },
+  "primitive_substrate-geometry-match": {
+   "criterion": "geometry"
+  },
+  "primitive_substrate-port-pattern": {
+   "criterion": "geometry"
+  },
+  "primitive_superlinear-adoption-scaling": {
+   "criterion": "repeatable"
+  },
+  "primitive_symbolic-compression": {
+   "excluded": "retired or superseded: kept as a record, no longer a rule"
+  },
+  "primitive_tamper-resistance-via-signed-attestation": {
+   "criterion": "hook-schema"
+  },
+  "primitive_targeted-discipline-within-trust": {
+   "criterion": "purpose"
+  },
+  "primitive_text-to-code-verify-first": {
+   "criterion": "receipts"
+  },
+  "primitive_time-logic-anti-hallucination-gate": {
+   "criterion": "receipts"
+  },
+  "primitive_token-mindfulness": {
+   "criterion": "loop-pace"
+  },
+  "primitive_triage-axis-decay-rates-differ": {
+   "criterion": "receipts"
+  },
+  "primitive_trinity-placement-for-critical-primitives": {
+   "criterion": "structure"
+  },
+  "primitive_trusted-doc-drift": {
+   "criterion": "receipts"
+  },
+  "primitive_ultimate-invariant-at-axiom-level": {
+   "criterion": "axioms"
+  },
+  "primitive_unbonding-slash-completeness": {
+   "criterion": "attack-classes"
+  },
+  "primitive_ungovernance-time-bomb": {
+   "criterion": "augment"
+  },
+  "primitive_universal-coverage-hook": {
+   "criterion": "structure"
+  },
+  "primitive_unnecessary-human-work-bar-ratchet": {
+   "criterion": "loop-pace"
+  },
+  "primitive_useful-not-ceremony": {
+   "criterion": "simplest"
+  },
+  "primitive_user-habit-detection": {
+   "criterion": "structure"
+  },
+  "primitive_verbal-to-gate": {
+   "criterion": "structure"
+  },
+  "primitive_verified-compute-bonded-dispute": {
+   "criterion": "attack-classes"
+  },
+  "primitive_verify-source-before-confessing": {
+   "criterion": "receipts"
+  },
+  "primitive_wardenclyffe-escalation-pattern": {
+   "criterion": "delegate-need"
+  },
+  "primitive_watchtower-pattern-from-fiber": {
+   "criterion": "attack-classes"
+  },
+  "primitive_weight-augmentation-ilws": {
+   "criterion": "build-to-delete"
+  },
+  "primitive_will-as-internalized-conscience": {
+   "criterion": "purpose"
+  },
+  "protocol_ai-delivered-code-review": {
+   "criterion": "root-cause"
+  },
+  "protocol_path-commitment": {
+   "criterion": "root-cause"
+  }
+ },
+ "private_rules": 245,
+ "_public_copy": "Names of rules not published in substrate/memory are omitted; private_rules counts them. Every rule, public or private, is placed (coverage.py)."
+}

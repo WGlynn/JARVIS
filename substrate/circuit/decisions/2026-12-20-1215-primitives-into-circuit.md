@@ -1,0 +1,23 @@
+# Decision: move the primitive corpus into the circuit as scoped criteria
+
+- generalize: The class is every rule in memory that should shape a choice. All 670 rule files from the inventory are placed: each maps to one of the criteria or to an excluded reason in rules-map.json, and the circuit selects criteria by the kind of decision (scope), so every channel gets the primitives that apply to it.
+- exists: criteria.json v1 (ten criteria), circuit.py, receipts.py and self-review-gate.py already exist; this extends the criteria file and teaches circuit.py scopes rather than adding hooks.
+- structure: circuit.py denies a decision-bearing action until a fresh record answers the core criteria plus those of each scope the action touches; scopes are matched by path, tool and command from criteria.json.
+- simplest: One data file holds every criterion with its source primitives; one mapping file proves coverage; the gate code only gains scope matching. Left out: weighting criteria, per-criterion mechanical checks, a UI.
+- receipts: The inventory script listed 670 rule files; the mapping check reported unknown stems none and 40 unmapped before the second pass; v2 left decision_actions out, so the gate stopped treating any action as decision-bearing until this change.
+- honest: The gate checks that answers exist, not that they are good; reply-scope criteria are not record-gated because no hook runs before chat text is shown.
+- attack: A hollow record passes; a stale record from another decision within the freshness window could satisfy a new one; writing through Bash skips the write gate. Mitigations: records are kept for audit, the window stays short, the log counts verdicts.
+- failure: Findings deny with the unanswered criteria listed; an internal error lets the action through and logs it; state/circuit.off disables it.
+- blast: Touches circuit.py, criteria.json, a new rules-map.json and the JARVIS mirror. Undo by restoring criteria.json v1 from git history in JARVIS or creating state/circuit.off.
+- owner: Will asked for it directly on 2026-12-20 ("go move rest of our primitives"); the choice of scopes and wording is a technical call, editable by him in criteria.json.
+- purpose: Will's stated goal is that primitives act as a checklist every choice passes, closing the gap between what was built and what was intended.
+- persist: criteria.json, rules-map.json and this record are files on disk, mirrored to JARVIS; the design intent is in memory project_decision-circuit.md.
+- logged: FM-016 records why this exists; the mapping and its exclusions are logged in rules-map.json.
+- harness-sync: circuit.py, criteria.json, rules-map.json and the README are mirrored to JARVIS substrate/circuit and substrate/hooks in the same commit.
+- hook-schema: PreToolUse output uses hookSpecificOutput with permissionDecision deny; the Stop side stays in self-review-gate.py, which blocks at most once per turn.
+- build-to-delete: It encodes the deficiency that a model applies only the rules it happens to recall; delete criteria when the model applies them unprompted, measurable from circuit.jsonl.
+- memory-shape: The mapping keeps memory as the source of each rule; criteria carry pointers, not copies, so memory stays the single source.
+- root-cause: The disconnect between build and goal came from rules living as recall-only notes; the fix moves them into the decision path rather than adding more notes.
+- verified-live: Synthetic pass and deny payloads are run against circuit.py after the change, then a live action goes through it.
+- code-hygiene: Edits go through the Edit tool, comments say why, line endings are preserved, and the scope tables live in data, not code.
+- atomic-ship: One commit for the scoped circuit and its mapping, pushed to JARVIS and verified from the push result.
