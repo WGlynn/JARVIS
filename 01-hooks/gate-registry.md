@@ -66,6 +66,8 @@ These are the ones that actually stop or flag an action. If you only read one ta
 
 ### SessionStart (boot loaders and integrity checks)
 
+Since 2026-12-20 (Will's call) the boot loaders run on startup, resume and clear only (matcher `startup|resume|clear`). After a compaction the window keeps its instruction files and gets five hooks: `handoff-first.py` (Will's standing rule: the handoff fires on every window boundary), `clock-session-start.py` (which keeps the recorded session start on compact), `memory-preprocessor.py`, `ctx-handoff-loader.py` (the pre-compaction snapshot) and `compact-constraints.py`. Before the split every boot hook re-fired on compact; this session's boot was 20 hook outputs and 25,068 characters. Two eval cases watch it: the newest startup or clear boot must still run at least 15 hooks, and a compact boot may run only those five.
+
 | Hook | Role | What it does |
 |---|---|---|
 | `memory-sync-pull.py` | Loader | Fetches the memory repo and fast-forwards it when origin is ahead and the tree is clean; warns only when origin is ahead and the pull had to be skipped. It runs in parallel with the other loaders, so it cannot promise they read post-pull state. |
