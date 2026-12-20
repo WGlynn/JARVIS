@@ -15,7 +15,9 @@ Decisions become actions through tools, so the gates sit on the tools.
 | Python text-mode writes in shell commands | `hooks/circuit.py` | Line endings are preserved |
 | Chat replies | `hooks/self-review-gate.py` (Stop) | The same claim check, run at the end of the turn |
 
-The criteria live in one data file, `criteria.json`. Adding a primitive to the circuit is one entry, not a new hook. Each criterion names the primitive it comes from.
+The criteria live in one data file, `criteria.json`. Adding a primitive to the circuit is one entry, not a new hook. Each criterion names the primitives it carries.
+
+Criteria are scoped to the kind of decision: core (every decision), mechanism, code, harness, outward, research, ship, delegate, loop and reply. An action answers the core criteria plus those of each scope it touches, so a partner draft gets the outward questions and a consensus edit gets the mechanism ones. The whole rule corpus in memory is placed: `rules-map.json` maps each rule to a criterion or to a reason it was left out, `coverage.py` audits that, and the gate refuses to create a new rule that has no place. Rules whose names are not public are counted in the public copy, not named (`publish.py`).
 
 A decision record is a short markdown file with one line per criterion, `- <id>: <answer>`. The first one, for building this circuit, is in `decisions/`.
 
