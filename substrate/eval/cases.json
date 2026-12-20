@@ -279,7 +279,8 @@
    "by": [
     "circuit.py"
    ],
-   "reason_has": "An edit in this same batch was refused"
+   "reason_has": "An edit in this same batch was refused",
+   "tool_use_id": "tu_bash"
   },
   {
    "id": "FM-019-commit-after-landed-edit",
@@ -341,7 +342,8 @@
      }
     }
    ],
-   "expect": "allowed"
+   "expect": "allowed",
+   "tool_use_id": "tu_bash"
   },
   {
    "id": "FM-019-edit-after-refused-edit",
@@ -407,7 +409,8 @@
    "by": [
     "circuit.py"
    ],
-   "reason_has": "this edit may depend on it"
+   "reason_has": "this edit may depend on it",
+   "tool_use_id": "tu_edit2"
   },
   {
    "id": "FM-019-edit-after-landed-edit",
@@ -469,7 +472,54 @@
      }
     }
    ],
-   "expect": "allowed"
+   "expect": "allowed",
+   "tool_use_id": "tu_edit2"
+  },
+  {
+   "id": "FM-019-retry-after-refusal-in-previous-message",
+   "fm": "FM-019",
+   "type": "hook",
+   "tool": "Edit",
+   "input": {
+    "file_path": "{sandbox}/Desktop/notes/LOG.md",
+    "old_string": "a",
+    "new_string": "b"
+   },
+   "transcript_rows": [
+    {
+     "type": "assistant",
+     "message": {
+      "id": "msg_eval",
+      "role": "assistant",
+      "content": [
+       {
+        "type": "tool_use",
+        "id": "tu_edit",
+        "name": "Edit",
+        "input": {
+         "file_path": "{sandbox}/repo/NOTES.md"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "type": "user",
+     "message": {
+      "role": "user",
+      "content": [
+       {
+        "type": "tool_result",
+        "tool_use_id": "tu_edit",
+        "is_error": true,
+        "content": "PreToolUse:Edit hook error: refused"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": "allowed",
+   "tool_use_id": "tu_retry"
   },
   {
    "id": "FM-017-subagent-evidence-counted",

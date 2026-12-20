@@ -157,7 +157,7 @@ def run_hook_case(case):
     tool = case["tool"]
     payload = {"session_id": "harness-eval", "hook_event_name": "PreToolUse", "tool_name": tool,
                "tool_input": fill(case["input"], sb), "transcript_path": f"{sb}/transcript.jsonl", "cwd": sb,
-               "permission_mode": "bypassPermissions"}
+               "permission_mode": "bypassPermissions", "tool_use_id": case.get("tool_use_id", "toolu_eval")}
     if case.get("agent_evidence") is not None:
         payload["agent_transcript_path"] = f"{sb}/agent-transcript.jsonl"
     hooks = registered("PreToolUse", tool)

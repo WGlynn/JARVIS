@@ -215,7 +215,7 @@ def _unplaced_new_rule(tool, inp):
 EDIT_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
 
 
-def _commit_after_failed_edit(tool, inp, transcript):
+def _commit_after_failed_edit(tool, inp, transcript, tool_use_id=None):
     """Tool calls in one batch run on after a refusal, so a commit can ship without the edit it was meant to
     carry (2026-12-20, twice: JARVIS ed2484ac went out without its registry note), and a later edit can record
     an earlier one that never landed (the same day, a state-log row for a refused SKB edit). Deny a git commit
@@ -236,7 +236,12 @@ def _commit_after_failed_edit(tool, inp, transcript):
             rows.append(json.loads(line))
         except ValueError:
             continue
-    mid = next(((r.get("message") or {}).get("id") for r in reversed(rows) if r.get("type") == "assistant"), None)
+    # The batch is the assistant message holding THIS call. Its entry can be missing when the hook runs; the
+    # newest message is then the previous one, and guessing refused a retry of a refused edit (2026-12-20).
+    # No entry for this call's id: stay silent rather than block the retry the deny text asks for.
+    mid = next(((r.get("message") or {}).get("id") for r in reversed(rows) if r.get("type") == "assistant"
+                and any(isinstance(b, dict) and b.get("id") == tool_use_id
+                        for b in (r.get("message") or {}).get("content") or [])), None) if tool_use_id else None
     if not mid:
         return None
     edits = {b.get("id"): (b.get("input") or {}).get("file_path", "?") for r in rows
@@ -290,7 +295,7 @@ def main():
         nr = _unplaced_new_rule(tool, inp)
         if nr:
             reasons.append(nr)
-        ce = _commit_after_failed_edit(tool, inp, transcript)
+        ce = _commit_after_failed_edit(tool, inp, transcript, payload.get("tool_use_id"))
         if ce:
             reasons.append(ce)
         scopes = _scopes(tool, inp, cfg)
