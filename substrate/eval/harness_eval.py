@@ -287,9 +287,40 @@ def compact_delivery(case):
     return {"outcome": "not observed", "met": False, "detail": f"no {case['marker']} block in the newest {len(files)} transcripts"}
 
 
+def boot_hooks(case):
+    """Which hook scripts the newest boot of the given kinds actually ran (hookName "SessionStart:<source>").
+    For startup/clear: at least `min` must have run, so a matcher that silenced the boot shows up. For compact:
+    every script must be in `allowed`, so the boot split (2026-12-20) is checked where it lands."""
+    files = sorted(glob.glob(os.path.join(PROJECT, "*.jsonl")), key=os.path.getmtime, reverse=True)[:40]
+    for f in files:
+        runs = {}
+        with open(f, encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                if '"SessionStart:' not in line:
+                    continue
+                try:
+                    a = json.loads(line).get("attachment") or {}
+                except ValueError:
+                    continue
+                src = (a.get("hookName") or "").split(":")[-1]
+                if a.get("hookEvent") == "SessionStart" and src in case["sources"]:
+                    runs.setdefault(src, set()).add(hook_name(a.get("command", "")))
+        if runs:
+            ran = set().union(*runs.values())
+            if "allowed" in case:
+                extra = sorted(h for h in ran if not any(h.startswith(x) for x in case["allowed"]))
+                return {"outcome": f"{len(ran)} hooks ran on {sorted(runs)}", "met": not extra,
+                        "detail": {"transcript": os.path.basename(f), "not_allowed": extra}}
+            return {"outcome": f"{len(ran)} hooks ran on {sorted(runs)}", "met": len(ran) >= case["min"],
+                    "detail": {"transcript": os.path.basename(f)}}
+    return {"outcome": "not observed", "met": False, "detail": f"no SessionStart:{case['sources']} boot in {len(files)} transcripts"}
+
+
 def run_transcript_case(case):
     if case.get("check") == "compact_delivery":
         return compact_delivery(case)
+    if case.get("check") == "boot_hooks":
+        return boot_hooks(case)
     f, rows = newest_boot()
     if not rows:
         return {"outcome": "no boot found", "met": False, "detail": "no SessionStart output in the newest transcripts"}

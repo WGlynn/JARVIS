@@ -43,33 +43,42 @@ RUNTIME_DIR = os.path.expanduser("~/.claude/runtime")
 def main() -> int:
     hook_mode = not sys.stdin.isatty()
     session_id = "default"
+    source = ""
     if hook_mode:
         try:
             payload = json.load(sys.stdin)
             session_id = payload.get("session_id") or "default"
+            source = payload.get("source") or ""
         except Exception as e:
             print(f"[clock-session-start] stdin parse failed: {e}", file=sys.stderr)
 
     now = datetime.now()
-    start_iso = now.isoformat(timespec="seconds")
     date_str = now.strftime("%Y-%m-%d")
     time_str = now.strftime("%H:%M:%S")
     dow = now.strftime("%a")
+    start = now
 
     warn = ""
-    try:
-        os.makedirs(RUNTIME_DIR, exist_ok=True)
-        path = os.path.join(RUNTIME_DIR, f"clock-{session_id}.json")
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump({"start_iso": start_iso, "session_id": session_id}, f)
-    except Exception as e:
-        warn = f"\n[WARN] clock start-time persistence failed: {e}"
+    path = os.path.join(RUNTIME_DIR, f"clock-{session_id}.json")
+    # A compaction keeps the session id; keep its recorded start so elapsed time does not reset mid-session.
+    if source == "compact" and os.path.exists(path):
+        try:
+            start = datetime.fromisoformat(json.load(open(path, encoding="utf-8"))["start_iso"])
+        except Exception as e:
+            warn = f"\n[WARN] could not read the recorded session start ({e}); using now"
+    else:
+        try:
+            os.makedirs(RUNTIME_DIR, exist_ok=True)
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump({"start_iso": now.isoformat(timespec="seconds"), "session_id": session_id}, f)
+        except Exception as e:
+            warn = f"\n[WARN] clock start-time persistence failed: {e}"
 
     context = (
         "[CLOCK]\n"
         f"date: {date_str} ({dow})\n"
         f"time: {time_str}\n"
-        f"session-start: {date_str} {time_str}{warn}"
+        f"session-start: {start.strftime('%Y-%m-%d %H:%M:%S')}{warn}"
     )
 
     out = {

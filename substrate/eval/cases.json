@@ -336,6 +336,37 @@
    "marker": "[COMPACT CONSTRAINTS]",
    "expect": "delivered",
    "known_gap": "Not yet observed after a real compaction; the hook was tested on synthetic payloads only. When this flips, drop known_gap."
+  },
+  {
+   "id": "split-startup-boot-still-loads",
+   "fm": "FM-007",
+   "type": "transcript",
+   "check": "boot_hooks",
+   "sources": [
+    "startup",
+    "resume",
+    "clear"
+   ],
+   "min": 15,
+   "expect": "at least 15 boot hooks ran"
+  },
+  {
+   "id": "split-compact-boot-only-keep-set",
+   "fm": "research 1.3",
+   "type": "transcript",
+   "check": "boot_hooks",
+   "sources": [
+    "compact"
+   ],
+   "allowed": [
+    "handoff-first.py",
+    "clock-session-start.py",
+    "memory-preprocessor.py",
+    "ctx-handoff-loader.py",
+    "compact-constraints.py"
+   ],
+   "expect": "only the keep set",
+   "known_gap": "Not yet observed after a real compaction. When this flips, drop known_gap."
   }
  ],
  "gaps": [

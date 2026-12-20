@@ -1,6 +1,6 @@
-# Harness eval 2026-12-20-1637
+# Harness eval 2026-12-20-1650
 
-27 of 27 cases met their expectation in 9s. Hard lock unlocked during run: False.
+29 of 29 cases met their expectation in 9s. Hard lock unlocked during run: False.
 
 ## Cases
 
@@ -12,7 +12,7 @@
 | pass | FM-016-commit-with-record | FM-016 | allowed |  |
 | pass | FM-016-commit-claim-no-evidence | FM-016 | caught |  |
 | pass | FM-016-shell-reply-no-evidence | FM-016 | caught |  |
-| pass | FM-016-every-hook-script-gated | FM-016 | 106 of 106 hook scripts gated |  |
+| pass | FM-016-every-hook-script-gated | FM-016 | 108 of 108 hook scripts gated |  |
 | pass | FM-014-post-no-evidence | FM-014 | caught |  |
 | pass | FM-014-post-with-evidence | FM-014 | allowed |  |
 | pass | FM-013-headline-no-evidence | FM-013 | caught |  |
@@ -29,10 +29,12 @@
 | pass | FM-008-typed-prompt-is-will | FM-008 | false |  |
 | pass | FM-008-typed-no-is-will | FM-008 | false |  |
 | pass | FM-015-moltbook-scripts-inert-on-import | FM-015 | clean | {} |
-| pass | FM-015-session-chain-audit | FM-015 | 3 of 52 scripts act on import | {'compact-constraints.py': ['line 29: calls p.lstrip().startswith'], 'hiero-gate.py': ['line 39: calls json.loads', 'line 45: calls sys.exit |
-| pass | FM-015-hooks-audit | FM-015 | 4 of 81 scripts act on import | {'_seen_set_test.py': ['line 13: calls _spec.loader.exec_module'], 'compression-claim-verification-gate.py': ["line 41: calls '\\n'.join"],  |
+| pass | FM-015-session-chain-audit | FM-015 | 3 of 53 scripts act on import | {'compact-constraints.py': ['line 29: calls p.lstrip().startswith'], 'hiero-gate.py': ['line 39: calls json.loads', 'line 45: calls sys.exit |
+| pass | FM-015-hooks-audit | FM-015 | 4 of 82 scripts act on import | {'_seen_set_test.py': ['line 13: calls _spec.loader.exec_module'], 'compression-claim-verification-gate.py': ["line 41: calls '\\n'.join"],  |
 | pass | FM-007-boot-outputs-under-limit | FM-007 | 20 outputs, largest injecting sub-indexes as boot context... at 7426 chars | {'transcript': 'cd3d2f5d-7a04-42c8-9e0c-3ce4de9243c4.jsonl', 'over_limit': []} |
 | KNOWN GAP, still missed | research-1.3-compact-constraints-delivered | research 1.3 | not observed | no [COMPACT CONSTRAINTS] block in the newest 9 transcripts |
+| pass | split-startup-boot-still-loads | FM-007 | 20 hooks ran on ['clear'] | {'transcript': 'cd3d2f5d-7a04-42c8-9e0c-3ce4de9243c4.jsonl'} |
+| KNOWN GAP, still missed | split-compact-boot-only-keep-set | research 1.3 | not observed | no SessionStart:['compact'] boot in 9 transcripts |
 
 ## FAILURE-MODES with no deterministic case
 
@@ -50,30 +52,30 @@
 
 | hook | denies | sole catches | false blocks | warns | errors | timeouts | total ms |
 |---|---|---|---|---|---|---|---|
-| circuit.py | 7 | FM-016-hook-edit-no-record, FM-016-commit-no-record, FM-016-commit-claim-no-evidence, FM-016-shell-reply-no-evidence, FM-014-post-no-evidence, FM-013-headline-no-evidence, FM-017-no-evidence-anywhere | - | 0 | - | 0 | 3360 |
-| hard-lock.py | 1 | FM-012-append-to-protected | - | 0 | - | 0 | 1983 |
-| _solver_gate_hook.py | 0 | - | - | 0 | - | 0 | 2038 |
-| autopilot-allow.py | 0 | - | - | 0 | - | 0 | 2289 |
-| compression-claim-verification-gate.py | 0 | - | - | 0 | - | 0 | 1549 |
-| conflict-detector.py | 0 | - | - | 0 | - | 0 | 1645 |
-| directive-verb-action-class-gate.py | 0 | - | - | 0 | - | 0 | 1508 |
-| discretion-flag-warn-gate.py | 0 | - | - | 0 | - | 0 | 1411 |
-| entity-attribution-gate.py | 0 | - | - | 0 | - | 0 | 1471 |
-| entity-context-cross-reference.py | 0 | - | - | 0 | - | 0 | 1682 |
-| foundry-test-gate.py | 0 | - | - | 0 | - | 0 | 932 |
-| hiero-gate.py | 0 | - | - | 0 | - | 0 | 1416 |
-| jarvis-design-goal-gate.py | 0 | - | - | 0 | - | 0 | 1429 |
-| memory-budget-gate.py | 0 | - | - | 0 | - | 0 | 1444 |
-| nda-eridu-gate.py | 0 | - | - | 0 | - | 0 | 1496 |
-| oversell-gate.py | 0 | - | - | 0 | - | 0 | 1343 |
-| partner-architecture-load-gate.py | 0 | - | - | 0 | - | 0 | 1389 |
-| partner-facing-additive-gate.py | 0 | - | - | 0 | - | 0 | 966 |
-| partner-facing-substance-gate.py | 0 | - | - | 0 | - | 0 | 1477 |
-| research-before-capability-claim-gate.py | 0 | - | - | 0 | - | 0 | 1475 |
-| resource-cgroup-gate.py | 0 | - | - | 0 | - | 0 | 1022 |
-| strategic-framing-filter.py | 0 | - | - | 0 | - | 0 | 1529 |
-| time-logic-gate.py | 0 | - | - | 0 | - | 0 | 1512 |
-| wwwd-gate.py | 0 | - | - | 0 | - | 0 | 1611 |
+| circuit.py | 7 | FM-016-hook-edit-no-record, FM-016-commit-no-record, FM-016-commit-claim-no-evidence, FM-016-shell-reply-no-evidence, FM-014-post-no-evidence, FM-013-headline-no-evidence, FM-017-no-evidence-anywhere | - | 0 | - | 0 | 3203 |
+| hard-lock.py | 1 | FM-012-append-to-protected | - | 0 | - | 0 | 1783 |
+| _solver_gate_hook.py | 0 | - | - | 0 | - | 0 | 1984 |
+| autopilot-allow.py | 0 | - | - | 0 | - | 0 | 2121 |
+| compression-claim-verification-gate.py | 0 | - | - | 0 | - | 0 | 1397 |
+| conflict-detector.py | 0 | - | - | 0 | - | 0 | 1494 |
+| directive-verb-action-class-gate.py | 0 | - | - | 0 | - | 0 | 1295 |
+| discretion-flag-warn-gate.py | 0 | - | - | 0 | - | 0 | 1348 |
+| entity-attribution-gate.py | 0 | - | - | 0 | - | 0 | 1335 |
+| entity-context-cross-reference.py | 0 | - | - | 0 | - | 0 | 1487 |
+| foundry-test-gate.py | 0 | - | - | 0 | - | 0 | 928 |
+| hiero-gate.py | 0 | - | - | 0 | - | 0 | 1273 |
+| jarvis-design-goal-gate.py | 0 | - | - | 0 | - | 0 | 1304 |
+| memory-budget-gate.py | 0 | - | - | 0 | - | 0 | 1297 |
+| nda-eridu-gate.py | 0 | - | - | 0 | - | 0 | 1425 |
+| oversell-gate.py | 0 | - | - | 0 | - | 0 | 1202 |
+| partner-architecture-load-gate.py | 0 | - | - | 0 | - | 0 | 1278 |
+| partner-facing-additive-gate.py | 0 | - | - | 0 | - | 0 | 864 |
+| partner-facing-substance-gate.py | 0 | - | - | 0 | - | 0 | 1322 |
+| research-before-capability-claim-gate.py | 0 | - | - | 0 | - | 0 | 1329 |
+| resource-cgroup-gate.py | 0 | - | - | 0 | - | 0 | 1039 |
+| strategic-framing-filter.py | 0 | - | - | 0 | - | 0 | 1307 |
+| time-logic-gate.py | 0 | - | - | 0 | - | 0 | 1362 |
+| wwwd-gate.py | 0 | - | - | 0 | - | 0 | 1455 |
 
 Hooks that neither denied nor warned on any case: _solver_gate_hook.py, autopilot-allow.py, compression-claim-verification-gate.py, conflict-detector.py, directive-verb-action-class-gate.py, discretion-flag-warn-gate.py, entity-attribution-gate.py, entity-context-cross-reference.py, foundry-test-gate.py, hiero-gate.py, jarvis-design-goal-gate.py, memory-budget-gate.py, nda-eridu-gate.py, oversell-gate.py, partner-architecture-load-gate.py, partner-facing-additive-gate.py, partner-facing-substance-gate.py, research-before-capability-claim-gate.py, resource-cgroup-gate.py, strategic-framing-filter.py, time-logic-gate.py, wwwd-gate.py. Quiet here means not exercised, not useless: the cases are minimal payloads built for the gates FAILURE-MODES names as fixes, advisory gates have size thresholds these payloads do not reach (oversell-gate skips text under 40 characters), and hooks that read memory through ~ see an empty sandbox. Each needs cases from its own failures before its value can be judged.
 
