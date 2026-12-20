@@ -136,6 +136,7 @@ Stop fires at the end of every response, not only when a session closes, and mos
 
 | Hook | Role | What it does |
 |---|---|---|
+| `harness-eval-on-change.py` | Gate | Reruns `substrate/eval/harness_eval.py` at the end of a turn when a harness file changed since the last check (settings, hooks, session-chain, scripts, circuit data, the eval itself). A regression blocks the turn once with the failing cases and the report path; the checked time is saved first, so an unfixable case blocks once per change set. Skipped when stop_hook_active is set. Off switch: `~/.claude/state/harness-eval.off`. Built 2026-12-20 (FM-018). |
 | `voice-summary.py` | Closer | Speaks a one-sentence summary of each finished turn with Windows' built-in offline voice; nothing leaves the machine. This includes cron turns. Off switch: create `~/.claude/voice-off`. |
 | `story-loop-continue.py` | Closer | Story Mode autonomous self-play continuation. |
 | `self-review-gate.py` | Gate | Blocks the Stop, at most once per turn, when the turn since the last real human prompt shows a known failure class (for example an essay where implementation was asked for, or a denial with no search). Until 2026-11-17 two of its three checks could not fire and the third fired only on false positives. |
@@ -160,7 +161,8 @@ Stop fires at the end of every response, not only when a session closes, and mos
 |---|---|---|---|
 | `api-death-shield.py pre-compact` | PreCompact | Closer | Syncs the chain before compression. |
 | `precompact-persistence-snapshot.py` | PreCompact | Closer | Writes the names of memory files written in the last two days to a snapshot file before compaction. `ctx-handoff-loader.py` re-injects that list on the SessionStart that follows. Emits nothing itself. |
-| `postcompact-reload.py` | PostCompact | Loader | No effect. It prints a reload block, but the harness drops PostCompact additionalContext (0 deliveries in any transcript, 2026-11-16 audit). The snapshot now reaches the model through `ctx-handoff-loader.py`. Still registered until it is removed from settings. |
+| `precompact-instructions.py` | PreCompact | Loader | Claude Code uses a PreCompact hook's stdout as instructions for the compaction summary (2026-12-20; until then no PreCompact hook printed anything). It asks the summary to quote Will's how-to-work instructions, the current task and its decision record, what failed, and exact paths and numbers, and to leave the standing rules to `compact-constraints.py`. Always exits 0, so it never blocks a compaction. Its effect on summaries is not measured yet. |
+| `postcompact-reload.py` | PostCompact | Closer | Its reload block has no effect: PostCompact is a side-effect event with no channel into the model's context (hooks docs), and the 2026-11-16 audit found the block in 0 transcripts. The snapshot reaches the model through `ctx-handoff-loader.py`. It does still clear the session's seen-set after compaction, which is the part worth keeping. |
 
 ### StopFailure
 
