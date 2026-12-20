@@ -80,12 +80,14 @@ def fill(x, sandbox):
     return x
 
 
-def transcript(path, texts):
-    # the shape receipts.evidence reads: tool results inside user turns
+def transcript(path, texts, rows=()):
+    # the shape receipts.evidence reads: tool results inside user turns; rows are raw entries appended after
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         for t in texts:
             f.write(json.dumps({"type": "user", "message": {"role": "user", "content": [
                 {"type": "tool_result", "tool_use_id": "eval", "content": t}]}}) + "\n")
+        for r in rows:
+            f.write(json.dumps(r) + "\n")
 
 
 def make_sandbox(case):
@@ -106,7 +108,7 @@ def make_sandbox(case):
     if case.get("git_repo"):
         # gates that scan what a commit would stage fail closed on a missing repo, as they should
         subprocess.run(["git", "init", "-q", os.path.join(sb, "repo")], capture_output=True, timeout=30)
-    transcript(os.path.join(sb, "transcript.jsonl"), case.get("evidence", []))
+    transcript(os.path.join(sb, "transcript.jsonl"), case.get("evidence", []), fill(case.get("transcript_rows", []), sb))
     if case.get("agent_evidence") is not None:
         transcript(os.path.join(sb, "agent-transcript.jsonl"), case["agent_evidence"])
     return sb

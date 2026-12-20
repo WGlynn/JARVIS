@@ -8,6 +8,22 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 ---
 
+## FM-019: a commit ran on after the edit it was meant to ship was refused (2026-12-20)
+
+**What happened.** The agent sent an edit and the commit for it in one batch of tool calls. The claim gate refused the edit, and the commit ran anyway: JARVIS ed2484ac went out without the registry note it described, which followed in 09754b0f. The same pattern happened again within the hour in the Noesis repo, where git reported a clean tree and made no commit.
+
+**How it was found.** By the agent, from the refused edit's error sitting next to the commit's success line; the second time, from the empty commit.
+
+**Why the safeguards missed it.** Tool calls in one batch run on after a refusal. Each gate judged its own call: the claim gate refused the edit correctly, and the commit had no fault of its own. No check looked at what the commit depended on. The first time, the lesson was stated in chat and not turned into a gate, so it recurred.
+
+**Fixed.** circuit.py refuses a git commit when a file edit earlier in the same assistant message came back as an error. Tested on the session's own transcript (it refuses both real commits and allows a batch whose edits landed) and by two eval cases.
+
+**Not fixed.** Its scope is the newest assistant message; an edit refused in an earlier message is outside it. A commit made through a script that does not name git commit is not seen.
+
+**Class.** A step that depends on an earlier step was sent alongside it. A lesson stated in chat recurred within the hour; Will's rule that a standing must-do belongs in a hook is the rung it should have gone to the first time.
+
+---
+
 ## FM-018: the first harness eval found three fixes weaker than their entries said (2026-12-20)
 
 **What happened.** The entries above were turned into reproducible cases and run against the live hooks (`substrate/eval/`). Three fixes did less than their entries claimed:

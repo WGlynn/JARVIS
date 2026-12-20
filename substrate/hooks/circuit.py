@@ -211,6 +211,44 @@ def _unplaced_new_rule(tool, inp):
             "rules-map.json, then write it.")
 
 
+# ------------------------------------------------------------------ 2c. a commit after a refused edit
+EDIT_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
+
+
+def _commit_after_failed_edit(tool, inp, transcript):
+    """Tool calls in one batch run on after a refusal, so a commit can ship without the edit it was meant to
+    carry (2026-12-20, twice: JARVIS ed2484ac went out without its registry note). Deny a git commit when a
+    file edit earlier in the same assistant message came back as an error."""
+    if tool != "Bash" or not re.search(r"(?:^|[;&|]\s*|\n\s*)git\s+(?:-C\s+\S+\s+)?commit\b", inp.get("command", "")):
+        return None
+    if not transcript or not os.path.exists(transcript):
+        return None
+    with open(transcript, "rb") as f:
+        f.seek(0, 2)
+        f.seek(max(0, f.tell() - 2_000_000))
+        lines = f.read().decode("utf-8", "replace").splitlines()
+    rows = []
+    for line in lines:
+        try:
+            rows.append(json.loads(line))
+        except ValueError:
+            continue
+    mid = next(((r.get("message") or {}).get("id") for r in reversed(rows) if r.get("type") == "assistant"), None)
+    if not mid:
+        return None
+    edits = {b.get("id"): (b.get("input") or {}).get("file_path", "?") for r in rows
+             if r.get("type") == "assistant" and (r.get("message") or {}).get("id") == mid
+             for b in (r.get("message") or {}).get("content") or [] if isinstance(b, dict)
+             and b.get("type") == "tool_use" and b.get("name") in EDIT_TOOLS}
+    failed = [edits[b.get("tool_use_id")] for r in rows if r.get("type") == "user"
+              for b in ((r.get("message") or {}).get("content") or []) if isinstance(b, dict)
+              and b.get("type") == "tool_result" and b.get("tool_use_id") in edits and str(b.get("is_error")).lower() == "true"]
+    if not failed:
+        return None
+    return ("[CIRCUIT] An edit in this same batch was refused, so this commit would ship without it: "
+            + ", ".join(os.path.basename(p) for p in failed) + ". Fix the edit first, then commit in a separate step.")
+
+
 # ------------------------------------------------------------------ 3. line endings
 def _line_ending_problem(tool, inp):
     if tool != "Bash":
@@ -248,6 +286,9 @@ def main():
         nr = _unplaced_new_rule(tool, inp)
         if nr:
             reasons.append(nr)
+        ce = _commit_after_failed_edit(tool, inp, transcript)
+        if ce:
+            reasons.append(ce)
         scopes = _scopes(tool, inp, cfg)
         if scopes:
             missing, why = _record_problems(cfg, _required(cfg, scopes))
