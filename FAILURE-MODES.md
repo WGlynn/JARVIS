@@ -8,6 +8,22 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 ---
 
+## FM-017: inside a subagent, the claim gate checked evidence against the wrong transcript (2026-12-20)
+
+**What happened.** The claim receipts check reads evidence from the transcript a hook is given. Inside a subagent, that is the main session's transcript, so the pages a subagent fetched did not count as evidence for its own claims. A research agent working under the gate had to add its receipts by hand, one verbatim quote at a time.
+
+**How it was found.** By the subagent, which reported it alongside its results.
+
+**Why the safeguards missed it.** The gate was tested from the main session and not from inside a subagent.
+
+**Fixed.** The gate adds the subagent's own transcript (agent_transcript_path, or the file named by agent_id) to the evidence pool. Tested with a number found in the subagent's fetched pages but not in the main session: refused without the fix, accepted with it.
+
+**Not fixed.** The claim check is not wired to SubagentStop, so a subagent's final message is not checked at its end.
+
+**Class.** A gate tested in the context it was built in can break in the next context it meets.
+
+---
+
 ## FM-016: the fix for FM-014 was built for one channel, because the rule to generalize was never run (2026-12-20)
 
 **What happened.** The receipts check from FM-014 was first wired into one publish gate (the Moltbook stamp), with partner drafts, research summaries, commit messages and chat replies listed as later work. The operator, verbatim: "receipts check shouldve been an instant go for generalizing so were just checkin all claims", then "so your decision never got filtered by the generalization rule".

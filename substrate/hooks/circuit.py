@@ -162,7 +162,22 @@ def _receipt_problems(tool, inp, transcript):
         return []
     if not sents:
         return []
-    return receipts.check_sentences(sents, mode, receipts.evidence(transcript), receipts.registry() + extra)
+    ev = " ".join(receipts.evidence(t) for t in transcript)
+    return receipts.check_sentences(sents, mode, ev, receipts.registry() + extra)
+
+
+def _transcripts(payload):
+    """Evidence sources. Inside a subagent, transcript_path is the MAIN session's transcript, so what the
+    subagent fetched would not count (found 2026-12-20: a research agent needed ~190 manual receipts).
+    Add the subagent's own transcript: agent_transcript_path if given, else <session>/subagents/agent-<id>.jsonl."""
+    main = payload.get("transcript_path", "")
+    out = [main]
+    if payload.get("agent_transcript_path"):
+        out.append(payload["agent_transcript_path"])
+    elif payload.get("agent_id") and main:
+        out.append(os.path.join(main[:-len(".jsonl")] if main.endswith(".jsonl") else main,
+                                "subagents", f"agent-{payload['agent_id']}.jsonl"))
+    return out
 
 
 # ------------------------------------------------------------------ 2b. a new rule joins the circuit at birth
@@ -227,7 +242,7 @@ def main():
             missing, why = _record_problems(cfg, _required(cfg, scopes))
             if missing:
                 reasons.append(_decision_deny_text(cfg, scopes, missing, why))
-        rp = _receipt_problems(tool, inp, transcript)
+        rp = _receipt_problems(tool, inp, _transcripts(payload))
         if rp:
             reasons.append("[CIRCUIT] Claims without receipts (add evidence with "
                            "`python ~/.claude/bin/receipts.py add|judge ...`, or reword):\n"
