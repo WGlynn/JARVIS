@@ -16,15 +16,21 @@ Division of labour (no overlap):
   - git              -> the code itself
 
 Lexical scoring over archive/INDEX.json (tags 5 > title 3 > summary 1 > path .5,
-summed across query tokens), recency as tiebreak. Deliberately HIGH threshold:
-only genuine multi-signal matches surface, so this stays load-bearing, not noise.
-Zero deps, deterministic, ~15ms (882KB JSON parse).
+summed across query tokens), recency as tiebreak. Query tokens must match WHOLE
+words in each field.
 
 Tuning:
-  - MIN_SCORE 6.0   : needs more than one weak tag hit (e.g. tag+title, or
-                      tag+summary+path) before it surfaces.
+  - MIN_SCORE 12.0  : several whole-word hits across fields (e.g. two tags + a title).
   - TOP_K 4         : work-product artifacts are heavier to read than primitives.
-  - MIN_TOKEN_LEN 4 : substring matching on <4-char tokens is too noisy.
+  - MIN_TOKEN_LEN 4 : shorter tokens are too noisy.
+
+2026-11-17 (audit B #39, audit F F10): the old docstring promised a "deliberately
+HIGH threshold", but substring matching at 6.0 matched 97% of prompts (median top
+score 22), and 1,224 fires surfaced the same four files for the bot-triage cron.
+Now: machine prompts are skipped (_inbox.is_machine_prompt), tokens match whole
+words, MIN_SCORE is 12, and the header prints the newest indexed date, because
+INDEX.json only changes when bin/archive-index.py runs (nothing schedules it as of
+this date). This hook does not rebuild the index.
 """
 import json
 import re
@@ -41,7 +47,7 @@ except Exception:
     def log_event(*a, **kw):
         pass
 
-MIN_SCORE = 6.0
+MIN_SCORE = 12.0
 TOP_K = 4
 MIN_QUERY_TOKENS = 4
 MIN_TOKEN_LEN = 4
@@ -70,11 +76,20 @@ def tokenize(text):
     return out
 
 
+_WORD_SPLIT = re.compile(r"[^a-z0-9_\-]+")
+
+
+def _words(text):
+    return set(w for w in _WORD_SPLIT.split((text or "").lower()) if w)
+
+
 def score(entry, terms):
-    tags = " ".join(entry.get("tags", [])).lower()
-    title = entry.get("title", "").lower()
-    summary = entry.get("summary", "").lower()
-    path = entry.get("path", "").lower()
+    """Whole-word hits only (2026-11-17). Substring matching let "chain" hit "blockchain"
+    and every 4-letter token hit inside long tag strings."""
+    tags = _words(" ".join(entry.get("tags", [])))
+    title = _words(entry.get("title", ""))
+    summary = _words(entry.get("summary", ""))
+    path = _words(entry.get("path", "").replace("/", " ").replace(".", " "))
     s = 0.0
     for t in terms:
         if t in tags:
@@ -90,13 +105,18 @@ def score(entry, terms):
 
 def main():
     try:
-        payload = sys.stdin.read()
-        data = json.loads(payload) if payload.strip() else {}
+        from _inbox import read_payload, machine_prompt_kind
+        data = read_payload()  # UTF-8 (plain sys.stdin decodes cp1252 on this machine)
     except Exception:
         return 0
 
     prompt = data.get("user_prompt") or data.get("prompt") or ""
     if not isinstance(prompt, str):
+        return 0
+
+    why = machine_prompt_kind(prompt, data)
+    if why:
+        log_event("archive-recall", "noop", meta={"reason": "machine_prompt", "kind": why})
         return 0
 
     terms = tokenize(prompt)
@@ -122,31 +142,60 @@ def main():
         return 0
 
     ranked.sort(key=lambda se: (se[0], se[1].get("date", "")), reverse=True)
-    top = ranked[:TOP_K]
+    # Efficiency (gate-tuning loop, 2026-12-21): an archive entry already shown this session stays in context, so
+    # it is not shown again (no backfill with weaker matches); the long header prints once per session.
+    session = str(data.get("session_id") or "")
+    seen_path = Path.home() / ".claude" / "state" / "archive-recall-seen.json"
+    try:
+        import time as _t
+        seen_all = {k: v for k, v in json.loads(seen_path.read_text(encoding="utf-8")).items()
+                    if isinstance(v, dict) and v.get("ts", 0) >= _t.time() - 2 * 86400}
+    except Exception:
+        seen_all = {}
+    seen = set(seen_all.get(session, {}).get("paths", []))
+    first_fire = session not in seen_all
+    top = [(sc, e) for sc, e in ranked[:TOP_K] if e["path"] not in seen]
+    if not top:
+        return 0
+    if session:
+        try:
+            import time as _t
+            seen_all[session] = {"paths": sorted(seen | {e["path"] for _, e in top}), "ts": _t.time()}
+            seen_path.parent.mkdir(parents=True, exist_ok=True)
+            seen_path.write_text(json.dumps(seen_all), encoding="utf-8", newline="\n")
+        except Exception:
+            pass
     log_event("archive-recall", "match",
               matches=[e["path"] for _, e in top],
               meta={"top_score": round(top[0][0], 1),
                     "total_above_threshold": len(ranked),
                     "query_tokens": len(terms)})
 
-    lines = [
-        "[ARCHIVE RECALL — prior work-product matching this prompt]",
-        "",
-        "We may have ALREADY built / decided / drafted something here. These are the",
-        "highest-signal artifacts from the mind archive (specs, handoffs, audits, drafts).",
-        "Read the relevant path BEFORE re-deriving or you risk redoing/contradicting it.",
-        "",
-    ]
+    newest = max((str(e.get("date", "")) for e in corpus), default="")
+    if first_fire:
+        lines = [
+            "[ARCHIVE RECALL: prior work-product sharing words with this prompt]",
+            "",
+            "We may have ALREADY built / decided / drafted something here. These are the",
+            "best whole-word matches from the mind archive (specs, handoffs, audits, drafts).",
+            "Read the relevant path BEFORE re-deriving or you risk redoing/contradicting it.",
+            f"Archive index covers work up to {newest or 'an unknown date'}; anything newer is not in it.",
+            "Later prompts in this session show only entries not shown before, under a one-line header.",
+            "",
+        ]
+    else:
+        lines = [f"[ARCHIVE RECALL: new prior work matching this prompt (index to {newest or '?'}); read before re-deriving]"]
     for sc, e in top:
         tg = ", ".join(e.get("tags", [])) or "-"
         lines.append(f"- **{e['title']}** ({e['date']}, [{tg}])")
         if e.get("summary"):
             lines.append(f"  - {e['summary']}")
         lines.append(f"  - `{e['path']}`")
-    lines.extend([
-        "",
-        "If none change the right answer, ignore. Don't acknowledge unless it changed something.",
-    ])
+    if first_fire:
+        lines.extend([
+            "",
+            "If none change the right answer, ignore. Don't acknowledge unless it changed something.",
+        ])
 
     out = {
         "hookSpecificOutput": {

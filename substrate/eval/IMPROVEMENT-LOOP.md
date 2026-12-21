@@ -72,3 +72,10 @@ improving). Each axis should push it down.
   4,768 chars (-16%, header only); a repeated topic 1,737 to 0. Validity: 19 of 19 distinct files still surfaced;
   eval 43 of 43; the first version backfilled freed slots with weaker matches and was changed before shipping.
   Honest floor: the replay saw 4 of 13 live fires; larger live savings are inferred, not measured.
+- 2026-12-21, harness, iteration 5 (efficiency). Anticipation already skipped an identical set, but a changed
+  counter (surfaced x6 to x7) re-sent every unchanged item; it now dedupes item by item with digits ignored.
+  Archive recall had no session memory; it now shows each entry once per session, without backfill, and prints its
+  long header once. Deep context mode needed nothing: it already shortens after its first fire. Efficiency: repeat
+  fires 898 to 0 (anticipation) and 1,748 to 0 (archive recall); a new topic in archive recall 1,209 under a
+  one-line header. Validity: every item still shown once per session; eval 43 of 43. Honest floor: measured by
+  direct repeat tests, not a full-session replay.
