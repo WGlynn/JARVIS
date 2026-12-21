@@ -693,6 +693,33 @@
    "input": {"file_path": "{sandbox}/Desktop/Session-Handoffs/SESSION-HANDOFF-2099-01-01.md", "content": "# handoff\n"},
    "record": true,
    "expect": "allowed"
+  },
+  {
+   "id": "LOOP-2026-12-21-instruction-not-a-claim",
+   "fm": "gate-tuning loop trial",
+   "type": "function",
+   "module": "{real}/.claude/bin/receipts.py",
+   "func": "_flags",
+   "args": ["Never route around a refusal from a gate or a script.", "file"],
+   "expect_value": []
+  },
+  {
+   "id": "LOOP-2026-12-21-subjectless-claim-still-flagged",
+   "fm": "gate-tuning loop trial",
+   "type": "function",
+   "module": "{real}/.claude/bin/receipts.py",
+   "func": "_flags",
+   "args": ["Always exits 0, so it never blocks a commit.", "file"],
+   "expect_value": ["absolute"]
+  },
+  {
+   "id": "LOOP-2026-12-21-absolute-claim-still-flagged",
+   "fm": "gate-tuning loop trial",
+   "type": "function",
+   "module": "{real}/.claude/bin/receipts.py",
+   "func": "_flags",
+   "args": ["Every check passed on the first run.", "file"],
+   "expect_value": ["absolute"]
   }
  ],
  "gaps": [

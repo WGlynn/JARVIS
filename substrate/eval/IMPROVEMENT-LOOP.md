@@ -1,0 +1,49 @@
+# JARVIS improvement loop: five axes, one loop shape
+
+Will 2026-12-21, in two messages: "jarvis needs to thrive in multiple dimensions: harness, memory substrate,
+protocol, and decentralized network", then "it's like those scoring shape pentagons we gotta max out every angle
+to max our aura". The fifth axis, values and identity, is the one LAYERS.md calls uniquely Will's; it closes the
+pentagon. The same day Will asked to keep track of efficiency cuts and validity.
+
+## The loop, the same shape on each axis
+1. Measure: a script reads the axis's own records and prints the metric. No number from memory.
+2. Pick: the worst spot on the axis (Will 2026-06-11: the worst get the attention, improve or remove).
+3. Fix: one small change per iteration.
+4. Verify both ways: a replay over history (the fix removes the bad cases and loses no good ones), an eval case
+   for each direction, and the full harness eval.
+5. Record: decision record, registry, JARVIS mirror and commit, memory, a line in the log, and an entry in
+   eval/loop/ledger.jsonl with both columns below.
+
+Each iteration reports two numbers, and both have to hold:
+- Efficiency: what got cheaper (refusals, tool round trips, tokens, minutes), measured before and after.
+- Validity: what stayed correct (real catches kept in the replay, eval result, cases added both ways).
+A change that is cheaper but less valid is rejected; a change that is more valid and costlier is fine if stated.
+
+Across axes:
+- Never raise one angle by cutting another; less gate friction bought with weaker honesty is a loss.
+- Ship each fix with a case proving the real catch still fires.
+- State the honest floor with each result.
+North star: Will's correction rate on Jarvis decisions (WWWD corpus, 18.7% at the 2026-12-21 boot, trend
+improving). Each axis should push it down.
+
+## The five axes (baselines 2026-12-21)
+
+| Axis | Metric | Baseline | Next move |
+|---|---|---|---|
+| Harness (hooks, gates) | false-positive share and catches per check (bin/gate_scores.py); eval pass rate; hooks no eval case exercises | 97 refusals in about 24 h; eval 39 of 39; 23 hooks quiet in the eval | next false-positive classes: verbless rule phrases, config values flagged as quotes, hedges; cases for quiet hooks |
+| Memory substrate | stale facts (memory disagrees with its source of truth); recall (the right rule loads when a choice needs it) | 1,158 local memory files; 1 stale fact found today (a memory note disagreed with the file it names); hindsight: 4 keyword-level contradiction candidates; the pre-registered loader test recovered 0 of 40 | a source-of-truth check: facts in memory notes compared against the file they name (profile.md, facts.json) |
+| Protocol (constitution, decision circuit) | rule coverage; answer quality of decision records; amendments ratified | 670 of 670 rules placed; 44 criteria; constitution v0.2 draft, not ratified; gates check that an answer exists, not that it is good | an answer-quality probe: an independent reviewer grades a sample of records as specific or boilerplate |
+| Decentralized network | replicas and freshness of public commitments; minds and nodes actually running | handoff chain: local plus one private remote, current; public session-chain commitment 175 days old (height 29,832, 2026-06-29); multi-shard mesh configured, not running | refresh the public commitment; a second backup node. Grows slower on purpose (pre-decentralization sequencing: decentralize after traction) |
+| Values and identity | identity test score per model against chance; correction rate | identity test v0 (113 items) scored only on the chat voice's small local model: 47% against 22 to 27% chance; Claude unscored | score Claude on the identity test |
+
+## Log
+- 2026-12-21, harness, trial 1. Check: the claim checker's [absolute] flag (36 of 97 refusals). Labels from the
+  receipts log showed instructions in prompt files flagged as claims. Fix: receipts.py skips the absolute flag for
+  imperative sentences; Never/Always followed by a third-person verb stays flagged (the replay caught that miss
+  before it shipped: a sentence about a script that exits 0, with its subject left off, is a claim).
+  Efficiency: of 101 past judgments, 9 would not have been needed (about 9% of the judgment work), all 9 real
+  instructions, hand-read. Validity: 0 of 32 past [absolute] refusals lost; eval 39 of 39 with three new cases
+  (one instruction passes, two claims still flagged). Honest floor: a small win; labels are self-reported; 19 of
+  32 refusals were settled by rewording, which the scorer cannot label. Files: bin/receipts.py,
+  bin/gate_scores.py, eval/loop/replay_absolute.py, eval/cases.json,
+  circuit/decisions/2026-12-21-1225-gate-tuning-loop-trial.md.

@@ -207,3 +207,9 @@ The README makes the case for gates and shows a few. `ARCHITECTURE.md` counts th
 The deeper reason is the one the README already states and this file makes checkable: any rule that must fire regardless of attention belongs here, not in memory. Memory is `O(context) × O(sessions)`. A gate is `O(1) × O(∞)`. You can only trust that trade if you can see the whole set.
 
 See the [README](README.md) for the philosophy, [Layer 3](../03-anti-hallucination/) for the worked anti-hallucination gates, and [ARCHITECTURE.md](../ARCHITECTURE.md) for where Layer 1 sits under everything else.
+
+## Tuning log
+
+Gates are tuned by a measured loop, one check per iteration, each reporting efficiency (what got cheaper) and validity (what stayed correct). Plan, five axes and log: [`substrate/eval/IMPROVEMENT-LOOP.md`](../substrate/eval/IMPROVEMENT-LOOP.md); ledger: `substrate/eval/loop/ledger.jsonl`.
+
+- 2026-12-21: the claim checker (`substrate/scripts/receipts.py`) stops applying its absolute-word flag to instructions (a sentence opening with a base-form verb, Do not, or Never/Always + a base-form word). Replay: 9 of 101 past judgments not needed; 0 of 32 past absolute-flag refusals lost; eval 39 of 39 with three new cases.

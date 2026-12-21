@@ -55,6 +55,16 @@ ABSENCE = re.compile(
 VERIFIED = re.compile(r"\b(?:I|we|I've|we've)\s+(?:\w+\s+)?(?:checked|verified|confirmed|measured|tested|"
                       r"reproduced|recounted|traced|counted|reran|ran)\b", re.I)
 ABSOLUTE = re.compile(r"\b(every|never|always|nobody|no one|none|nothing|only|impossible)\b", re.I)
+# An instruction is not a claim (gate-tuning loop trial, 2026-12-21): a sentence that opens with a base-form verb,
+# Do not / Don't, or Never/Always + a base-form word gives an order, so its absolute words are not checked.
+# Never/Always + a third-person verb ("Always exits 0") is a claim with the subject left off and stays flagged.
+IMPERATIVE = re.compile(
+    r"^[\s\-*>#\d.)]*(?:(?:never|always)\s+(?!(?:once|has|have|had|is|was|were|are|been|did|does|do|will|would|"
+    r"could|can|should|seen|found|happened)\b)(?!\w*[^s\W]s\b)\w+|(?:do not|don't|don’t)\s+\w+|"
+    r"(?:use|show|make|build|keep|run|read|write|add|put|leave|respect|record|check|cross-check|follow|skip|avoid|"
+    r"ask|give|include|treat|note|find|pick|apply|report|state|name|cite|quote|mark|draw|hold|let|set|send|open|"
+    r"start|stop|try|prefer|limit|match|say|tell|list|count|compare|verify|scope|label|answer|refuse|upload|fill|"
+    r"log|save|sort)\b)", re.I)
 NUMWORD = re.compile(r"\b(twice|three times|four times|dozen|hundred|thousand|million)\b", re.I)
 RELTIME = re.compile(r"\b(today|tonight|yesterday|last night|this morning|this evening|right now)\b", re.I)
 DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
@@ -124,7 +134,7 @@ def _flags(s, mode):
     if VERIFIED.search(bare):
         f.append("verified")
     if mode == "file":
-        if ABSOLUTE.search(bare):
+        if ABSOLUTE.search(bare) and not IMPERATIVE.search(bare):
             f.append("absolute")
         if NUMWORD.search(bare):
             f.append("number-word")
