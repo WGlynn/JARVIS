@@ -165,7 +165,8 @@ def _receipt_problems(tool, inp, transcript):
         for pat in out_pats:
             m = re.search(pat, cmd)
             if m and not msg:
-                msg = cmd[m.end():]
+                # the text sits inside a shell double-quoted argument, so its own quotes arrive as \"
+                msg = cmd[m.end():].replace('\\"', '"')
         if not msg:
             return []
         sents, mode, extra = receipts.sentences(msg), "chat", []
