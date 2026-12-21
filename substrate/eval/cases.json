@@ -673,6 +673,26 @@
    ],
    "expect": "only the keep set",
    "known_gap": "Not yet observed after a real compaction. When this flips, drop known_gap."
+  },
+  {
+   "id": "FM-020-handoff-written-into-archive",
+   "fm": "FM-020",
+   "type": "hook",
+   "tool": "Write",
+   "input": {"file_path": "{sandbox}/.claude/session-chain/handoff-chain/handoffs/SESSION-HANDOFF-2099-01-01.md", "content": "# handoff\n"},
+   "record": true,
+   "expect": "caught",
+   "by": ["handoff-archive-guard.py"],
+   "reason_has": "sealed archive"
+  },
+  {
+   "id": "FM-020-handoff-in-drop-zone-allowed",
+   "fm": "FM-020",
+   "type": "hook",
+   "tool": "Write",
+   "input": {"file_path": "{sandbox}/Desktop/Session-Handoffs/SESSION-HANDOFF-2099-01-01.md", "content": "# handoff\n"},
+   "record": true,
+   "expect": "allowed"
   }
  ],
  "gaps": [

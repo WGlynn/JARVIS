@@ -8,6 +8,38 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 ---
 
+## FM-021: a guard logged as live was not registered (found 2026-12-20)
+
+**What happened.** `line-ending-guard.py` was written on 2026-11-17 after a rule was missed twice. Its registry row and its memory note both said it fires on Bash. On 2026-12-20 it was not in `settings.json` or in the one settings backup, and no record shows it was ever registered, so it most likely did not run for about a month.
+
+**How it was found.** By the agent, reading the registry drift check while registering an unrelated hook (FM-020). The drift check had been listing the name all along, among other names that are expected there.
+
+**Why the safeguards missed it.** The drift check reports a registry name with no registration, but most such names are scripts the hooks drive (OS tasks, crons, readers), so a real gap reads like the expected ones. The harness eval tests hooks that are registered; an unregistered hook does not run in it.
+
+**Fixed.** Registered on PreToolUse Bash; a live test shows its warning.
+
+**Not fixed.** The drift check still lists an unwired Gate row together with the expected names. Hook cases in the eval score refusals (a warning counts as allowed), so this guard has no eval case.
+
+**Class.** Same as FM-018: an entry describing a fix that does less than it says. Here the fix had not run at all, as far as the record shows.
+
+---
+
+## FM-020: two handoffs written into the sealed archive, so boot reported none (2026-12-20)
+
+**What happened.** Two windows in a row wrote their session handoff straight into `session-chain/handoff-chain/handoffs/`, the archive the chain sealer fills. The sealer and the boot handoff hook both read only the Desktop drop zone. Neither handoff was sealed, and the next boot said the last window wrote no rich handoff and showed one from 26 hours earlier.
+
+**How it was found.** By the agent at the next boot: the previous window's last reply named a handoff file the boot hook had not shown.
+
+**Why the safeguards missed it.** The boot hook falls back to the mechanical floor when the newest handoff it can see is stale, which is right when no handoff was written and wrong when one was written somewhere it does not look. The second window read the first window's handoff from the archive and copied where it lived.
+
+**Fixed.** `handoff-archive-guard.py` refuses a Write or Edit inside the archive and names the drop-zone path. Two eval cases (refused in the archive, allowed in the drop zone). The two handoffs were copied to the drop zone and sealed as blocks 249 and 250.
+
+**Not fixed.** A shell command that writes into the archive is not checked.
+
+**Class.** A write that lands where no reader looks. The fallback looked like a correct answer, so no check failed.
+
+---
+
 ## FM-019: a commit ran on after the edit it was meant to ship was refused (2026-12-20)
 
 **What happened.** The agent sent an edit and the commit for it in one batch of tool calls. The claim gate refused the edit, and the commit ran anyway: JARVIS ed2484ac went out without the registry note it described, which followed in 09754b0f. The same pattern happened again within the hour in the Noesis repo, where git reported a clean tree and made no commit.
