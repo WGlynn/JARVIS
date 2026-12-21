@@ -8,19 +8,19 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 ---
 
-## FM-021: a guard logged as live was not registered (found 2026-12-20)
+## FM-021: a gate was retired, part of its job went with it, and its entries still said it ran (2026-12-20)
 
-**What happened.** `line-ending-guard.py` was written on 2026-11-17 after a rule was missed twice. Its registry row and its memory note both said it fires on Bash. On 2026-12-20 it was not in `settings.json` or in the one settings backup, and no record shows it was ever registered, so it most likely did not run for about a month.
+**What happened.** `line-ending-guard.py` warned on two Bash patterns: a Python text-mode write and `sed -i`. On 2026-12-20 at 11:47 CT, circuit.py took over the Python-write half as a refusal and the guard's registration was removed in the same edit. The `sed -i` half was not carried over, and the registry row and the memory note still said the guard fired on both. Then, finding it unregistered that evening, the agent wrote this entry first as "never registered", from its absence in `settings.json` and one backup. The session transcripts show it firing from 2026-11-25 until the morning of 2026-12-20, and circuit.py's own docstring says it replaced the guard.
 
-**How it was found.** By the agent, reading the registry drift check while registering an unrelated hook (FM-020). The drift check had been listing the name all along, among other names that are expected there.
+**How it was found.** The stale row by the registry drift check, read while registering an unrelated hook (FM-020). The wrong diagnosis by the agent itself, reading circuit.py's docstring an hour later.
 
-**Why the safeguards missed it.** The drift check reports a registry name with no registration, but most such names are scripts the hooks drive (OS tasks, crons, readers), so a real gap reads like the expected ones. The harness eval tests hooks that are registered; an unregistered hook does not run in it.
+**Why the safeguards missed it.** The retirement edit changed `settings.json` without the registry, and the drift check lists unregistered names among the expected ones (scripts that hooks and crons drive). The misdiagnosis rested on an absence checked in two places, not in the transcripts where firing is recorded.
 
-**Fixed.** Registered on PreToolUse Bash; a live test shows its warning.
+**Fixed.** The guard is registered again for `sed -i` only, since circuit.py refuses the Python write; the registry row and memory note say so.
 
-**Not fixed.** The drift check still lists an unwired Gate row together with the expected names. Hook cases in the eval score refusals (a warning counts as allowed), so this guard has no eval case.
+**Not fixed.** The drift check still lists an unwired Gate row together with the expected names. Hook cases in the eval score refusals (a warning counts as allowed), so the `sed -i` warning has no eval case.
 
-**Class.** Same as FM-018: an entry describing a fix that does less than it says. Here the fix had not run at all, as far as the record shows.
+**Class.** Replacing a mechanism without listing everything it did. And an absence claim needs the place where presence would be recorded; for a hook, that is the transcripts.
 
 ---
 
