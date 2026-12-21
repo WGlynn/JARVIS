@@ -12,7 +12,7 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 **What happened.** `line-ending-guard.py` warned on two Bash patterns: a Python text-mode write and `sed -i`. On 2026-12-20 at 11:47 CT, circuit.py took over the Python-write half as a refusal and the guard's registration was removed in the same edit. The `sed -i` half was not carried over, and the registry row and the memory note still said the guard fired on both. Then, finding it unregistered that evening, the agent wrote this entry first as "never registered", from its absence in `settings.json` and one backup. The session transcripts show it firing from 2026-11-25 until the morning of 2026-12-20, and circuit.py's own docstring says it replaced the guard.
 
-**How it was found.** The stale row by the registry drift check, read while registering an unrelated hook (FM-020). The wrong diagnosis by the agent itself, reading circuit.py's docstring an hour later.
+**How it was found.** The stale row by the registry drift check, read while registering an unrelated hook (FM-020). The wrong diagnosis by the agent itself, reading circuit.py's docstring minutes later (the wrong entry was pushed at 19:40 CT, the correction at 19:49).
 
 **Why the safeguards missed it.** The retirement edit changed `settings.json` without the registry, and the drift check lists unregistered names among the expected ones (scripts that hooks and crons drive). The misdiagnosis rested on an absence checked in two places, not in the transcripts where firing is recorded.
 
