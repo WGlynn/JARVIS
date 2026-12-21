@@ -738,6 +738,24 @@
    "func": "atoms",
    "args": ["The origin, \"AI free will alignment\", came later."],
    "expect_value": [["quote", "AI free will alignment"]]
+  },
+  {
+   "id": "LOOP-2026-12-21-thousands-separator-quantity",
+   "fm": "gate-tuning loop iteration 3",
+   "type": "function",
+   "module": "{real}/.claude/bin/receipts.py",
+   "func": "atoms",
+   "args": ["about 1,231 hours of work"],
+   "expect_value": [["quantity", "1,231 hours"]]
+  },
+  {
+   "id": "LOOP-2026-12-21-thousands-separator-percent",
+   "fm": "gate-tuning loop iteration 3",
+   "type": "function",
+   "module": "{real}/.claude/bin/receipts.py",
+   "func": "atoms",
+   "args": ["grew 2,500% in a year"],
+   "expect_value": [["quantity", "2,500%"]]
   }
  ],
  "gaps": [

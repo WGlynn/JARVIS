@@ -74,9 +74,12 @@ NUM = re.compile(r"(?<![\w.\-/])\d[\d,]*(?:\.\d+)?(?![\w])")
 # FM-014); found by the harness eval, 2026-12-20.
 # A decimal takes a plural unit ("1.5 hours"), so "section 1.3 second half" is not a duration.
 _UNITS = r"(?:second|minute|hour|day|week|month|year)"
-QTY = re.compile(r"(?<![\w.\-/])\d+(?:\.\d+)?\s?(?:x|×|%)(?!\w)"
-                 r"|(?<![\w.])\d+\.\d+\s+" + _UNITS + r"s\b"
-                 r"|(?<![\w.])(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+"
+# _INT reads thousands separators as part of the number (gate-tuning loop iteration 3, 2026-12-21): without it
+# "1,231 hours" was checked as "231 hours" and "2,500%" as "500%".
+_INT = r"(?:\d{1,3}(?:,\d{3})+|\d+)"
+QTY = re.compile(r"(?<![\w.,\-/])" + _INT + r"(?:\.\d+)?\s?(?:x|×|%)(?!\w)"
+                 r"|(?<![\w.,])" + _INT + r"\.\d+\s+" + _UNITS + r"s\b"
+                 r"|(?<![\w.,])(?:" + _INT + r"|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+"
                  + _UNITS + r"s?\b", re.I)
 QUOTE = re.compile(r"[\"“]([^\"”\n]{3,200})[\"”]")
 # A config value is data, not a quotation (gate-tuning loop iteration 2, 2026-12-21): a quoted item inside a list

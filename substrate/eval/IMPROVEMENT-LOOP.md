@@ -57,3 +57,10 @@ improving). Each axis should push it down.
   cases. Honest floor: JSON objects with quoted keys are still checked; the refusal log cannot show this change
   because those judgments were made before any refusal. Files: bin/receipts.py, eval/cases.json,
   eval/loop/replay_quotes.py, eval/loop/replay_quotes_corpus.py.
+- 2026-12-21, harness, iteration 3. Check: the claim checker's quantity atoms. Found live today: the chat check
+  read "1,231 hours" as "231 hours" (and "2,500%" as "500%"), so it checked the wrong number. Fix: thousands
+  separators are part of the number. Efficiency: none, a validity fix at the same cost (95 quantity atoms over the
+  corpus before and after). Validity: the one sentence that changed is the bug case, now read correctly; a probe
+  keeps "in 2026, 5 days later" as 5 days; eval 43 of 43 with two new cases. Honest floor: rare in the corpus (1
+  sentence); the cost was checking a wrong number, not volume. Files: bin/receipts.py, eval/cases.json,
+  eval/loop/replay_qty.py.
