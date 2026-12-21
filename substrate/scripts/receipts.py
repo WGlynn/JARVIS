@@ -79,6 +79,11 @@ QTY = re.compile(r"(?<![\w.\-/])\d+(?:\.\d+)?\s?(?:x|×|%)(?!\w)"
                  r"|(?<![\w.])(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+"
                  + _UNITS + r"s?\b", re.I)
 QUOTE = re.compile(r"[\"“]([^\"”\n]{3,200})[\"”]")
+# A config value is data, not a quotation (gate-tuning loop iteration 2, 2026-12-21): a quoted item inside a list
+# literal, or a whole line shaped key: "value", is not checked as something someone said. The list must be bracketed
+# and open and close on a quoted item: in prose, a quote between commas is still a quotation (the replay caught that).
+LIST_LITERAL = re.compile(r"\[\s*[\"“][^\[\]\n]*[\"”]\s*\]")
+KEY_VALUE_QUOTE = re.compile(r"^\s*[\w.\-]+:\s*[\"“][^\"”\n]*[\"”]\s*(?:#.*)?$")
 
 
 # ---------------------------------------------------------------- text
@@ -117,7 +122,7 @@ def atoms(s):
         except ValueError:
             continue
         found.append(("number", n))
-    for q in QUOTE.findall(s):
+    for q in ([] if KEY_VALUE_QUOTE.match(s) else QUOTE.findall(LIST_LITERAL.sub(" ", s))):
         if len(q.split()) >= 2:
             found.append(("quote", q))
     return found

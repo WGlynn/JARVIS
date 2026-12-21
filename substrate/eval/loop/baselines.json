@@ -1,0 +1,67 @@
+{
+ "date": "2026-12-21",
+ "source": "eval/IMPROVEMENT-LOOP.md (same numbers, measured this session)",
+ "axes": {
+  "harness": {
+   "baseline": {
+    "refusals_per_day": 97,
+    "eval": "39 of 39",
+    "hooks_no_eval_case": 23,
+    "absolute_judgments_spared_by_trial1": "9 of 101"
+   },
+   "next": [
+    "absence-flag false positives",
+    "verbless rule phrases",
+    "config values flagged as quotes",
+    "hedges flagged as verified",
+    "eval cases for the 23 quiet hooks"
+   ]
+  },
+  "memory": {
+   "baseline": {
+    "local_memory_files": 1158,
+    "stale_facts_found_today": 1,
+    "hindsight_contradiction_candidates": 4,
+    "loader_test_recovered": "0 of 40"
+   },
+   "next": [
+    "source-of-truth check: facts in memory notes vs the file they name"
+   ]
+  },
+  "protocol": {
+   "baseline": {
+    "rules_placed": "670 of 670",
+    "criteria": 44,
+    "constitution": "v0.2 draft, not ratified",
+    "answer_quality": "unmeasured"
+   },
+   "next": [
+    "answer-quality probe on a sample of decision records"
+   ]
+  },
+  "network": {
+   "baseline": {
+    "handoff_chain": "local + 1 private remote, current",
+    "public_commitment_age_days": 175,
+    "public_commitment_height": 29832,
+    "mesh": "configured, not running"
+   },
+   "next": [
+    "refresh the public chain commitment",
+    "second backup node"
+   ]
+  },
+  "identity": {
+   "baseline": {
+    "identity_test_items": 113,
+    "scored_models": "chat voice small local model only",
+    "score": "47%",
+    "chance": "22 to 27%",
+    "correction_rate_wwwd": "18.7%"
+   },
+   "next": [
+    "score Claude on the identity test"
+   ]
+  }
+ }
+}

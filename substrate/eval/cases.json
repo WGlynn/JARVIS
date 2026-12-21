@@ -720,6 +720,24 @@
    "func": "_flags",
    "args": ["Every check passed on the first run.", "file"],
    "expect_value": ["absolute"]
+  },
+  {
+   "id": "LOOP-2026-12-21-config-list-not-a-quote",
+   "fm": "gate-tuning loop iteration 2",
+   "type": "function",
+   "module": "{real}/.claude/bin/receipts.py",
+   "func": "atoms",
+   "args": ["titles: [\"ai engineer\", \"ml engineer\", \"llm engineer\"]"],
+   "expect_value": []
+  },
+  {
+   "id": "LOOP-2026-12-21-prose-quote-between-commas-still-checked",
+   "fm": "gate-tuning loop iteration 2",
+   "type": "function",
+   "module": "{real}/.claude/bin/receipts.py",
+   "func": "atoms",
+   "args": ["The origin, \"AI free will alignment\", came later."],
+   "expect_value": [["quote", "AI free will alignment"]]
   }
  ],
  "gaps": [

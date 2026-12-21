@@ -47,3 +47,13 @@ improving). Each axis should push it down.
   32 refusals were settled by rewording, which the scorer cannot label. Files: bin/receipts.py,
   bin/gate_scores.py, eval/loop/replay_absolute.py, eval/cases.json,
   circuit/decisions/2026-12-21-1225-gate-tuning-loop-trial.md.
+- 2026-12-21, harness, iteration 2. Check: the claim checker's quote atoms. Measure: the absence flag looked healthy
+  (its 11 fires were real absence claims, later backed by searches), so it was left alone; the next false-positive
+  cluster was 10 judgments spent on job-title config values in a profile file. Fix: quoted items in a bracketed list
+  literal, or a whole line shaped key: "value", are data, not quotations. Efficiency: over 9 real files, quote
+  atoms that demand evidence went 128 to 82 (profile 57 to 21, baselines 20 to 10; prompts, plan and prose
+  unchanged). Validity: the corpus replay caught a miss before it shipped (the first rule treated a prose quote set
+  off by commas as a list item); after the fix the constitution keeps 13 of 13 quotes; eval 41 of 41 with two new
+  cases. Honest floor: JSON objects with quoted keys are still checked; the refusal log cannot show this change
+  because those judgments were made before any refusal. Files: bin/receipts.py, eval/cases.json,
+  eval/loop/replay_quotes.py, eval/loop/replay_quotes_corpus.py.
