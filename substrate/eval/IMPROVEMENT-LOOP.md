@@ -64,3 +64,11 @@ improving). Each axis should push it down.
   keeps "in 2026, 5 days later" as 5 days; eval 43 of 43 with two new cases. Honest floor: rare in the corpus (1
   sentence); the cost was checking a wrong number, not volume. Files: bin/receipts.py, eval/cases.json,
   eval/loop/replay_qty.py.
+- 2026-12-21, harness, iteration 4 (efficiency). Measure: hooks delivered 83,367 chars to the model this session;
+  per-prompt injections were 41,522, the largest being deep recall (16,305 chars over 13 fires; each repeated its
+  explanation header and could resurface files already shown). The oversell tripwire repeats too but is a deliberate
+  safety nudge, so it was left alone. Fix: deep-recall.py shows a file once per session (no backfill with weaker
+  matches) and prints its long header once per session. Efficiency: replay of this session's typed prompts 5,675 to
+  4,768 chars (-16%, header only); a repeated topic 1,737 to 0. Validity: 19 of 19 distinct files still surfaced;
+  eval 43 of 43; the first version backfilled freed slots with weaker matches and was changed before shipping.
+  Honest floor: the replay saw 4 of 13 live fires; larger live savings are inferred, not measured.

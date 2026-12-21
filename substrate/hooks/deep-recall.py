@@ -32,10 +32,19 @@ The hook does not block prompts. It surfaces context that the assistant
 can choose to load fully (by reading the surfaced file) or ignore.
 
 Tuning:
-  - MIN_SCORE: 0.15 (cosine in [0,1]; 0.15 is "noticeable overlap")
+  - MIN_SCORE: 0.07 (cosine in [0,1]; this is weak LEXICAL overlap, not "semantic"
+    understanding: a median human prompt tops out near 0.14)
   - TOP_K: 6 (cap on suggestions; more than this becomes noise)
   - MIN_QUERY_TOKENS: 4 (skip on trivial prompts to avoid surfacing for "ok"
     type messages)
+
+2026-11-17 (audit B #38, audit F F9):
+  - Machine prompts (cron pointers, task notifications, compaction summaries; see
+    _inbox.is_machine_prompt) are skipped. Before this, 75% of fires were the
+    10-minute bot cron echoing the same six files at 0.145.
+  - The header now says "lexical overlap" and prints the index build date, because
+    the index is only as fresh as the last _semantic_index.py run and files written
+    after it cannot surface. This hook does not rebuild the index.
 """
 import json
 import math
@@ -80,6 +89,27 @@ STOPWORDS = {
 }
 
 _index_cache: dict | None = None
+
+
+SEEN_PATH = Path.home() / ".claude" / "state" / "deep-recall-seen.json"
+
+
+def _load_seen() -> dict:
+    """{session_id: {"paths": [...], "ts": epoch}}; sessions older than 2 days are dropped. Fails open to empty."""
+    try:
+        data = json.loads(SEEN_PATH.read_text(encoding="utf-8"))
+        cutoff = time.time() - 2 * 86400
+        return {k: v for k, v in data.items() if isinstance(v, dict) and v.get("ts", 0) >= cutoff}
+    except Exception:
+        return {}
+
+
+def _save_seen(data: dict) -> None:
+    try:
+        SEEN_PATH.parent.mkdir(parents=True, exist_ok=True)
+        SEEN_PATH.write_text(json.dumps(data), encoding="utf-8", newline="\n")
+    except Exception:
+        pass
 
 
 def _load_index() -> dict | None:
@@ -155,15 +185,33 @@ def get_snippet(rel_path: str) -> str:
     return ""
 
 
+def index_age_note(index: dict) -> str:
+    """One line naming the index build date, louder when it is stale."""
+    built = str(index.get("built_at") or "")[:10]
+    try:
+        days = (time.time() - time.mktime(time.strptime(built, "%Y-%m-%d"))) / 86400
+    except Exception:
+        return "Index build date unknown; files written after the last build cannot surface."
+    if days > 3:
+        return (f"Index built {built} ({int(days)} days ago): memory files written since then "
+                "cannot surface here. Rebuild: python memory/_semantic_index.py")
+    return f"Index built {built}."
+
+
 def main() -> int:
     try:
-        payload = sys.stdin.read()
-        data = json.loads(payload) if payload.strip() else {}
+        from _inbox import read_payload, machine_prompt_kind
+        data = read_payload()  # UTF-8 (plain sys.stdin decodes cp1252 on this machine)
     except Exception:
         return 0
 
     prompt = data.get("user_prompt") or data.get("prompt") or ""
     if not isinstance(prompt, str):
+        return 0
+
+    why = machine_prompt_kind(prompt, data)
+    if why:
+        log_event("deep-recall", "noop", meta={"reason": "machine_prompt", "kind": why})
         return 0
 
     query_tokens = tokenize(prompt)
@@ -195,31 +243,49 @@ def main() -> int:
         return 0
 
     ranked.sort(key=lambda x: -x[0])
-    top = ranked[:TOP_K]
+    # Efficiency (gate-tuning loop, 2026-12-21): a file already surfaced this session stays in context, so it is
+    # not shown again. Its slot is not backfilled with a weaker match (the replay showed backfill adds noise);
+    # the long header prints once per session.
+    session = str(data.get("session_id") or "")
+    seen_all = _load_seen()
+    seen = set(seen_all.get(session, {}).get("paths", []))
+    first_fire = session not in seen_all
+    top = [(s, p) for s, p in ranked[:TOP_K] if p not in seen]
+    if not top:
+        log_event("deep-recall", "noop", meta={"reason": "all_seen_this_session"})
+        return 0
+    if session:
+        seen_all[session] = {"paths": sorted(seen | {p for _, p in top}), "ts": time.time()}
+        _save_seen(seen_all)
     log_event("deep-recall", "match",
               matches=[p for _, p in top],
               meta={"top_score": round(top[0][0], 3),
                     "total_above_threshold": len(ranked),
                     "query_tokens": len(query_tokens)})
 
-    lines = [
-        "[DEEP RECALL — semantic similarity over full memory corpus]",
-        "",
-        "The current prompt has high semantic overlap with the memory primitives below.",
-        "Surfaced regardless of age — relevance over recency. Load any that look load-bearing",
-        "before responding. Score is cosine similarity (0-1; higher = more relevant).",
-        "",
-    ]
+    if first_fire:
+        lines = [
+            "[DEEP RECALL: lexical overlap with memory files (TF-IDF cosine)]",
+            "",
+            "These memory files share words with the current prompt. Word overlap, not meaning:",
+            "scores of 0.07 to 0.2 are weak. Load any that look load-bearing before responding.",
+            index_age_note(index),
+            "Later prompts in this session show only files not shown before, under a one-line header.",
+            "",
+        ]
+    else:
+        lines = ["[DEEP RECALL: new word-overlap matches this session; weak below 0.2; ignore if irrelevant]"]
     for score, rel_path in top:
         snippet = get_snippet(rel_path)
         lines.append(f"- **{rel_path}** ({score:.2f})")
         if snippet:
             lines.append(f"  - {snippet}")
-    lines.extend([
-        "",
-        "If a match changes the right answer, read the file and incorporate. If irrelevant,",
-        "ignore. Don't acknowledge this surfacing unless it produced an actionable change.",
-    ])
+    if first_fire:
+        lines.extend([
+            "",
+            "If a match changes the right answer, read the file and incorporate. If irrelevant,",
+            "ignore. Don't acknowledge this surfacing unless it produced an actionable change.",
+        ])
 
     out = {
         "hookSpecificOutput": {
