@@ -640,8 +640,7 @@
    "check": "compact_delivery",
    "hook": "compact-constraints.py",
    "marker": "[COMPACT CONSTRAINTS]",
-   "expect": "delivered",
-   "known_gap": "Not yet observed after a real compaction; the hook was tested on synthetic payloads only. When this flips, drop known_gap."
+   "expect": "delivered"
   },
   {
    "id": "split-startup-boot-still-loads",
