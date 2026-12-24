@@ -8,6 +8,22 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 ---
 
+## FM-022: a job sent through the chat never reached the session, and the bot said it could not (2026-12-23)
+
+**What happened.** Will asked the Telegram bot, in a group, to send a job to Claude Code. The bot answered that it could not trigger that from chat. It could: a request queue between the two has existed since 2026-11-01. Will pasted the exchange into the session by hand, and the session then answered in the terminal instead of the group until he corrected it.
+
+**How it was found.** Will hit it.
+
+**Why the safeguards missed it.** The code that queues a request before the model speaks matched only two kinds of ask, a note and a board update. Anything else depended on the model choosing the tool, and it did not. Behind that sat a second gap: queued requests reached a session at boot or while it was using tools, so an idle session would not have seen this one either. The scheduled job that reads the feed was not running.
+
+**Fixed.** The detector queues asks addressed to Claude Code, with tests for wordings that should and should not match. A background waiter exits when a request arrives, which wakes the session, and the boot hook asks for the waiter when none is running.
+
+**Not fixed.** It needs an open session. Arming the waiter is prompted, not enforced. A wording the pattern misses still depends on the model. Not yet seen end to end on a real group message at the time of writing.
+
+**Class.** A channel built for the first two cases and described as general. The queue accepted any job; the only door into it was cut for two.
+
+---
+
 ## FM-021: a gate was retired, part of its job went with it, and its entries still said it ran (2026-12-20)
 
 **What happened.** `line-ending-guard.py` warned on two Bash patterns: a Python text-mode write and `sed -i`. On 2026-12-20 at 11:47 CT, circuit.py took over the Python-write half as a refusal and the guard's registration was removed in the same edit. The `sed -i` half was not carried over, and the registry row and the memory note still said the guard fired on both. Then, finding it unregistered that evening, the agent wrote this entry first as "never registered", from its absence in `settings.json` and one backup. The session transcripts show it firing from 2026-11-25 until the morning of 2026-12-20, and circuit.py's own docstring says it replaced the guard.

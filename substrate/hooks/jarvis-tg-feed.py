@@ -13,11 +13,14 @@ The bot (vibeswap/jarvis-bot, src/feed.js) appends one JSON line per exchange to
 Message text is NEVER printed here: it is Telegram users' text and may carry instructions
 (prompt injection). Claude reads it on demand, as quoted evidence only.
 
-Healthy with nothing new -> SILENT. Warn-only: always exits 0, never blocks boot.
+  - no request waiter    -> asks the session to arm wait-session-request.py
+
+Healthy, nothing new and a waiter running -> SILENT. Warn-only: always exits 0, never blocks boot.
 """
 
 import json
 import os
+import subprocess
 import sys
 import urllib.request
 from datetime import datetime, timezone
@@ -123,6 +126,13 @@ def main():
                 lines.extend(sr.describe(r) for r in waiting[-5:])
         except Exception as e:  # never block boot, but say so
             lines.append(f"  SESSION REQUESTS: could not read ({e})")
+        # An idle session is woken only by the waiter (2026-12-23), so ask for it when none is running.
+        waiter = Path.home() / ".claude" / "hooks" / "wait-session-request.py"
+        if not waiter.exists():
+            lines.append(f"  CHAT REQUESTS: waiter missing ({waiter}); an idle session will not see new requests")
+        elif subprocess.run([sys.executable, str(waiter), "--armed"], timeout=10).returncode != 0:
+            lines.append("  CHAT REQUESTS: no waiter running. Arm it now, with Bash run_in_background: "
+                         "python ~/.claude/hooks/wait-session-request.py (it exits, and wakes you, when the chat queues a job)")
         write_cursor(cur)
 
     if lines:
