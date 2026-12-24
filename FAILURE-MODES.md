@@ -8,6 +8,22 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 ---
 
+## FM-023: the bot argued with a researcher about the researcher's own design, and was wrong (2026-12-23)
+
+**What happened.** In a research group, the author of a protocol explained why it fixes a payout split. The bot called the split arbitrary and proposed paying by measured contribution instead. The split prices nothing; it makes an attack costly. The alternative needed a value the author had just said nobody can observe.
+
+**How it was found.** The author corrected the bot. Will saw it.
+
+**Why the safeguards missed it.** The bot's notes on this person held a name and a project, nothing on how the project works. Its rules told it to open with a position and never with agreement, so with no knowledge it produced an objection. The main model's daily quota was spent, so a smaller fallback answered, with no thinking tokens. No check can tell a wrong claim about a mechanism from a right one.
+
+**Fixed.** A brief on the protocol from its own documentation, and a rule: find the author's reason first, ask if it cannot be restated, and never object to a purpose that was guessed. The session conceded in the group.
+
+**Not fixed.** Replayed on the same small model, the old prompt was wrong 3 times of 3 and the new one 1 of 3, on a small sample with the answer in the notes. Forcing more thinking did not clearly help. Work with no brief is still exposed.
+
+**Class.** A style rule that rewards having a take, applied where there is no knowledge.
+
+---
+
 ## FM-022: a job sent through the chat never reached the session, and the bot said it could not (2026-12-23)
 
 **What happened.** Will asked the Telegram bot, in a group, to send a job to Claude Code. The bot answered that it could not trigger that from chat. It could: a request queue between the two has existed since 2026-11-01. Will pasted the exchange into the session by hand, and the session then answered in the terminal instead of the group until he corrected it.
