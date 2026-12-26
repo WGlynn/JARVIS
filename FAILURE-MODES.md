@@ -20,6 +20,8 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 **Near miss inside the fix.** The first version refused instead of answering, and would also have blocked the voice from stating decided rules. The lead asked whether it was too restrictive before it went live.
 
+**Edge case added the same day.** Old messages can contradict new statements: a post from yesterday, answered or summarized today, reads as the current state. The lead asked for a gate. The check now also sees what the lead stated in that chat over the last three days, with dates; a later statement replaces an earlier one, on any topic. It got 5 of 5 live cases right, and would have added 1 check across 110 past group replies. It covers one chat at a time.
+
 **Not fixed.** The filter works on words and can miss a position phrased another way. The check is a model's judgment, tested on 12 cases. The session sees flagged drafts only while it is running.
 
 **Class.** One identity on several surfaces, without a shared record of what is decided.
