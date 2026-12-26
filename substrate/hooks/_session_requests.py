@@ -81,7 +81,11 @@ def describe(r):
     who = (r.get("from") or {}).get("name") or "someone"
     chat = (r.get("chat") or {}).get("title") or (r.get("chat") or {}).get("type") or "a chat"
     owner = (r.get("from") or {}).get("isOwner")
-    if r.get("needsApproval"):
+    if r.get("action") == "position_review":
+        rule = ("the bot held this reply because it takes a position on Noesis core design. Check it against topics.md and "
+                "the Noesis review checklist (Desktop/People). Already decided by Will: answer from that. Not decided: ask Will, "
+                "post nothing until he answers. Reply through POST /api/say, not through the receipt")
+    elif r.get("needsApproval"):
         rule = "NEEDS WILL'S APPROVAL before acting (not a safe action, not from Will)"
     elif r.get("action") in SAFE or owner:
         rule = "safe to do now" if r.get("action") in SAFE else "from Will: use judgment (Constitution 6.1 for outward or irreversible)"

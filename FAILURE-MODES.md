@@ -8,6 +8,24 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 ---
 
+## FM-024: the chat voice endorsed designs that go against rules already set (2026-12-25, found 2026-12-26)
+
+**What happened.** In a public group, the chat voice agreed with two proposals for a project's core design and called them correct. The project's lead had decided neither, and both conflict with rules already on record. Two instances of one identity were stating different positions.
+
+**How it was found.** The lead asked the working session to read the new messages. The session compared the voice's replies with the written rules.
+
+**Why the safeguards missed it.** The voice was never given the list of decided rules. Its reply checks covered false action claims, not positions. Nothing sent its design opinions to the session that holds the rules.
+
+**Fixed.** The topic brief the voice reads now lists what is decided and what is only proposed. A word filter flags replies that take a design position, and one model call checks each against that list. Facts, decided rules and criticism go out unchanged; a reply that picks a side on something undecided is rewritten to answer without picking, and the original goes to the session. On the real replies from the incident, 7 of 7 were rewritten; 5 of 5 correct answers were left alone.
+
+**Near miss inside the fix.** The first version refused instead of answering, and would also have blocked the voice from stating decided rules. The lead asked whether it was too restrictive before it went live.
+
+**Not fixed.** The filter works on words and can miss a position phrased another way. The check is a model's judgment, tested on 12 cases. The session sees flagged drafts only while it is running.
+
+**Class.** One identity on several surfaces, without a shared record of what is decided.
+
+---
+
 ## FM-023: the bot argued with a researcher about the researcher's own design, and was wrong (2026-12-23)
 
 **What happened.** In a research group, the author of a protocol explained why it fixes a payout split. The bot called the split arbitrary and proposed paying by measured contribution instead. The split prices nothing; it makes an attack costly. The alternative needed a value the author had just said nobody can observe.
