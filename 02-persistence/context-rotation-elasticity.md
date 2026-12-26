@@ -29,6 +29,10 @@ The mechanism is two-sided on purpose, so neither party drifts:
 - **Anti-over-abuse (operator side):** a low-value thread at C1 should rotate. Don't ride a dead chat to 400k just because it's open.
 - **Anti-under-utilize (model side):** a high-value thread below C3 is *never* pressured to retire. Rotation is an offer, not a mandate.
 
+## Before an automatic compaction
+
+A coding tool may compact the conversation on its own, at a size it chooses. That saves tokens and loses detail, so the save must come first. Do not guess the size: hold the compaction itself (`context-rotation-hook.py pre-compact`) until the handoff is written, then let it run. This changed on 2026-12-26 after ten compactions ran unsaved ([FM-025](../FAILURE-MODES.md)).
+
 ## Why a hook, not a guideline
 
 The hook supplies only the cost-tier (a token count it can measure) and the tier-appropriate framing. It cannot know the thread's *value* — that judgment stays with the model, applied against the live work. This is the division of labor that keeps the rule honest: a mechanical signal can't bluff a value judgment, and a value judgment can't forget to fire.

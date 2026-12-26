@@ -8,6 +8,24 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 ---
 
+## FM-025: the save before a compaction waited for a size the window no longer reached (2026-12-21, found 2026-12-26)
+
+**What happened.** The harness asks for a full handoff when the context passes 400k tokens. From 2026-12-21 our sessions were compacted at about 367k, the coding tool's current default; it can also compact an idle window from 200k. The prompt could no longer come first. Ten automatic compactions in three sessions ran before the session had written a handoff, and after them the boot hook presented an older handoff as the current one.
+
+**How it was found.** The lead asked for a full save before every automatic compaction. Checking why that was not already happening, the session compared the size at each compaction in the transcripts with the times of the handoff files.
+
+**Why the safeguards missed it.** The threshold was a number chosen against a limit that belongs to someone else, and nothing watched that limit. The mechanical backup used the same threshold, so it stopped too. Its age was printed at each boot, but as a note, not as an alarm. Two smaller faults hid in the same path: the per-session markers were never cleared, so a second window in one session would not have been asked, and three readers looked for handoffs in only one of the two folders in use.
+
+**Fixed.** The compaction is now the trigger. A hook holds it until this session has written a fresh handoff that says what went to memory, then lets it run. The markers are cleared at each compaction, and the three readers look in both folders. 33 checks run in the harness eval.
+
+**Found by testing live.** The checks passed, and the first live run still failed. The reminder arrives next to a tool result, and the model took it for text inside the file it had just read and ignored it, which is the right reflex. The rule is now written in the instruction file, and the reminder points to it. The larger model then paused, saved, let the compaction run and went on with the task. The smaller one still ignored the reminder in the middle of a turn and saved only when the turn ended.
+
+**Not fixed.** The gate proves that a save was written, not that it holds everything worth keeping. Holding an idle compaction is documented by the tool but has not been seen live. Models with a 200k window are not held, because they have no room to wait in.
+
+**Class.** A safeguard set against someone else's number. Tie the save to the event it protects against, not to a guess about when the event will come.
+
+---
+
 ## FM-024: the chat voice endorsed designs that go against rules already set (2026-12-25, found 2026-12-26)
 
 **What happened.** In a public group, the chat voice agreed with two proposals for a project's core design and called them correct. The project's lead had decided neither, and both conflict with rules already on record. Two instances of one identity were stating different positions.
