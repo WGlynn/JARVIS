@@ -34,3 +34,26 @@ Then the second reader, with `source_supports_claim.py`:
 The 2B model caught all four made-up explanations about the profile. It missed "Dana has read the deck", from an email
 that only asks for the deck. The 1B model looks perfect if you only feed it bad claims: it says "unsupported" to almost
 everything. **So a checker has to be tested with true claims mixed in, not only false ones.**
+
+## Gating by topic instead of wording
+
+Boardy's next idea, the same day: any statement about what is in an account, a profile or a person's record needs a lookup
+before it can be said, hedged or not. That is a better rule than ours, because it doesn't depend on numbers or on "I
+checked". It still needs something to spot the topic. We wrote 28 chat lines, 14 of them about a record, and tried two ways
+(`record_claims.py`):
+
+| Way to spot it | Record claims caught | Harmless lines stopped |
+|---|---|---|
+| Word list (account, profile, record, inbox, file) | 6 of 14 | 6 of 14 |
+| qwen3.5 2B | 11 of 14 | 13 of 14 |
+
+The word list caught all six lines that name the record and none of the eight that don't, such as "You two haven't been
+introduced yet." The small model stopped almost everything. Larger models were not tried, and the lines are ours.
+
+What follows from that:
+
+- **Do the lookup before writing, not after.** If a person's record is loaded and logged before anything is written to or
+  about them, spotting the topic matters less.
+- **A stopped line shouldn't mean silence.** Run the lookup and try again. If that fails, send only what the log supports,
+  such as "I haven't looked at that yet". The replacement has to be true too: our own guard once swapped one false promise
+  for another (FM-001).
