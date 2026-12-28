@@ -16,3 +16,6 @@ desktop.ini
 *.local.md
 private/
 nda-locked/
+substrate/hooks/layer8-audit/report.md
+substrate/eval/reports/
+__pycache__/

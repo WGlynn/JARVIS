@@ -15,6 +15,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install PyYAML
+        run: pip install pyyaml
       - name: Validate ALL workflow YAML files
         run: |
           python -c "
@@ -60,24 +62,19 @@ jobs:
           python-version: '3.12'
       - name: Layer 8 audit (link-rot detector)
         run: |
-          cd substrate/hooks/layer8-audit && python layer8_audit.py
-          BROKEN_REFS=$(grep -oP "Broken inter-primitive references\s*\|\s*\K\d+" report.md || echo "999")
-          BROKEN_HOOKS=$(grep -oP "Broken hook scripts in settings.json\s*\|\s*\K\d+" report.md || echo "999")
-          echo "Layer 8: $BROKEN_REFS broken refs, $BROKEN_HOOKS broken hooks"
-          # Hard-fail when refs exceed current baseline (46) — class-elimination requires monotonic decrease
-          # baseline-bump-reason: 2026-06-10 14:24 ET — public substrate Layer 8 audit confirms 0/0/0/0/0
-          # after today's renames + substrate-sync scrub. Setting genuine zero baseline.
-          # Note: this CI runs against substrate/ (public mirror), NOT against ~/.claude/projects/.../memory
-          # (Will's private local). Public can be cleaner than local because scrub-list excludes
-          # NDA/partner-private files that may contain unresolved refs to other NDA-locked siblings.
-          BASELINE_REFS=0
+          export LAYER8_CLAUDE_DIR=substrate LAYER8_MEMORY_DIR=substrate/memory LAYER8_HOOKS_DIR=substrate/hooks
+          python substrate/hooks/layer8-audit/layer8_audit.py
+          REPORT=substrate/hooks/layer8-audit/report.md
+          BROKEN_REFS=$(grep -oP "Broken inter-primitive references\s*\|\s*\K\d+" "$REPORT" || echo "999")
+          echo "Layer 8: $BROKEN_REFS broken refs"
+          # baseline-bump-reason: 2026-12-28. The old baseline of 0 was never measured: the audit looked for
+          # a folder literally named "~" and read nothing. 195 is its first real count on this public copy.
+          # Most point at private notes that are left out on purpose. It may only go down from here.
+          # Check 2 (hook scripts named in settings.json) is not run: this repo has no settings.json.
+          BASELINE_REFS=195
           if [ "$BROKEN_REFS" -gt "$BASELINE_REFS" ]; then
-            echo "::error::Layer 8 regression: $BROKEN_REFS broken refs > baseline $BASELINE_REFS. Fix or bump baseline with reason."
-            head -200 report.md
-            exit 1
-          fi
-          if [ "$BROKEN_HOOKS" -ne "0" ]; then
-            echo "::error::Layer 8: $BROKEN_HOOKS broken hook scripts in settings.json. Must be 0."
+            echo "::error::Layer 8 regression: $BROKEN_REFS broken refs > baseline $BASELINE_REFS."
+            head -200 "$REPORT"
             exit 1
           fi
 

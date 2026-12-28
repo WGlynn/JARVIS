@@ -41,7 +41,37 @@ CLI_TOOLS = {
     "chain.py",  # session-chain CLI: `chain.py append|checkpoint|finalize|...`
     "replay-proposal.py",  # argparse CLI, requires session_id, replays via LLM API
     "memory-exporter.py",  # manual/scheduled exporter; running it writes MEMORY_EXPORT.json
+    # Checked 2026-12-28 against the live settings.json: none of these is registered as a hook.
+    "chain-drive-manifest.py",  # writes the Drive attestation manifest
+    "crash-recovery-backtest.py",  # scheduled backtest of the recovery path
+    "handoff-chain.py",  # handoff chain CLI
+    "jarvis-bot-errors.py",  # reader for the bot's error feed
+    "jarvis-bot-inbox.py",  # reader for the bot's inbox
+    "jarvis-bot-keeper.py",  # long-running watchdog that restarts the bot
+    "obsidian-vault-view.py",  # renders the notes as an Obsidian vault
+    "rebuild-index.py",  # recovery tool for the session chain index
+    "session-receipt.py",  # writes one receipt, takes arguments
+    "story-mode-reweight.py",  # reweights the story-mode corpus
+    "wait-session-request.py",  # blocks until a chat request arrives
 }
+
+# SessionStart and PreCompact hooks may print plain text: Claude Code adds it to the context as is.
+# These still have to exit 0 on bad input; only the JSON-output rule does not apply to them.
+PLAIN_TEXT_HOOKS = {
+    "autosave-daemon-witness-check.py",
+    "chain-liveness-check.py",
+    "crash-backtest-witness-check.py",
+    "index-budget-witness.py",
+    "integrity-attest.py",
+    "jarvis-tg-feed.py",
+    "os-task-freshness-witness.py",
+    "precompact-instructions.py",
+    "wwwd-correction-capture-witness.py",
+}
+
+# Hooks that import a module kept out of this repo because it carries private keywords.
+# Skipped, with the reason shown, on a machine that does not have it.
+NEEDS_PRIVATE_MODULE = {"api-death-shield.py": Path.home() / ".claude" / "bin" / "leak_patterns.py"}
 
 
 def discover_hooks() -> list[Path]:
@@ -64,6 +94,9 @@ def discover_hooks() -> list[Path]:
 
 def run_hook(hook_path: Path, payload_str: str, timeout: int = 10) -> tuple[int, str, str]:
     """Returns (returncode, stdout, stderr)."""
+    needed = NEEDS_PRIVATE_MODULE.get(hook_path.name)
+    if needed is not None and not needed.exists():
+        pytest.skip(f"{hook_path.name} needs {needed.name}, which is private and not in this repo")
     result = subprocess.run(
         [sys.executable, str(hook_path)],
         input=payload_str,
@@ -90,7 +123,7 @@ def test_hook_empty_payload_fails_quiet(hook_name):
     rc, stdout, stderr = run_hook(hook_path, "")
     assert rc == 0, f"{hook_name} returned {rc} on empty: stderr={stderr[:200]}"
     out = stdout.strip()
-    if out:
+    if out and hook_name not in PLAIN_TEXT_HOOKS:
         try:
             json.loads(out)
         except json.JSONDecodeError as e:
@@ -136,7 +169,7 @@ def test_hook_hostile_subobject_shapes_fail_quiet(hook_name):
             f"{hook_name} crashed on hostile shape {payload_str}: rc={rc} stderr={stderr[:200]}"
         )
         out = stdout.strip()
-        if out:
+        if out and hook_name not in PLAIN_TEXT_HOOKS:
             try:
                 json.loads(out)
             except json.JSONDecodeError as e:

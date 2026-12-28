@@ -1,5 +1,7 @@
 ---
-name: ""
+name: afk-mode-aka-story-mode
+description: "Story Mode is the canonical name; AFK mode is the deprecated internal name"
+type: feedback
 metadata: 
   node_type: memory
   originSessionId: d3baa19d-dd1c-4c9a-be43-00c49d5e9b7a

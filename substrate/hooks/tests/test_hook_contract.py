@@ -19,6 +19,8 @@ def run_hook(hook_name: str, payload: dict, env: dict | None = None) -> dict:
     env: optional full environment for the subprocess (e.g. to point HOME at a
     clean tmpdir so hooks that scan live substrate state see a blank slate)."""
     hook_path = HOOKS_DIR / hook_name
+    if not hook_path.exists():  # some hooks ship as installer templates only
+        hook_path = REPO_ROOT / "installer" / "templates" / "hooks" / hook_name
     if not hook_path.exists():
         return {"__error__": f"hook not found: {hook_path}"}
     result = subprocess.run(

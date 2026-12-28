@@ -78,13 +78,15 @@ DEF_RE = [re.compile(p, re.IGNORECASE) for p in DEFLATION]
 
 
 def get_content(payload):
-    ti = payload.get('tool_input', {}) or {}
+    ti = payload.get('tool_input') if isinstance(payload, dict) else None
+    if not isinstance(ti, dict):  # valid JSON, wrong shape: stay quiet, never crash
+        return '', ''
     path = ti.get('file_path', '') or ti.get('path', '') or ''
     # Write -> content ; Edit -> new_string ; (ignore old_string, that's being removed)
     content = ti.get('content', '')
     if not content:
         content = ti.get('new_string', '')
-    return path, content or ''
+    return str(path), content if isinstance(content, str) else ''
 
 
 def hits(res, text):

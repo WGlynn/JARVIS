@@ -40,14 +40,17 @@ from pathlib import Path
 # Paths
 # --------------------------------------------------------------------------- #
 
-CLAUDE_DIR = Path("~/.claude")
-MEMORY_DIR = CLAUDE_DIR / "projects" / "C--Users-Will" / "memory"
-HOOKS_DIR = CLAUDE_DIR / "hooks"
+# The LAYER8_* variables point the audit at another tree, such as the public mirror in CI.
+CLAUDE_DIR = Path(os.environ.get("LAYER8_CLAUDE_DIR", "~/.claude")).expanduser()
+MEMORY_DIR = Path(
+    os.environ.get("LAYER8_MEMORY_DIR", CLAUDE_DIR / "projects" / "C--Users-Will" / "memory")
+)
+HOOKS_DIR = Path(os.environ.get("LAYER8_HOOKS_DIR", CLAUDE_DIR / "hooks"))
 SESSION_CHAIN_DIR = CLAUDE_DIR / "session-chain"
 CRON_DIR = CLAUDE_DIR / "cron-prompts"
 SETTINGS_JSON = CLAUDE_DIR / "settings.json"
 
-SELF_DIR = HOOKS_DIR / "layer8-audit"
+SELF_DIR = Path(__file__).resolve().parent
 REPORT_PATH = SELF_DIR / "report.md"
 
 MAX_REPORT_LINES = 200

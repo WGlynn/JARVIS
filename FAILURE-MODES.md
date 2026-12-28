@@ -8,6 +8,26 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 ---
 
+## FM-026: the public checks failed on every run and nobody read them (found 2026-12-28)
+
+**What happened.** This repo runs its checks on every push. On 2026-12-28 GitHub showed 248 failed runs and no passing one. Four of the five jobs were red for reasons unrelated to the change being pushed, so red stopped meaning anything.
+- The workflow check used a Python package it never installed.
+- The link audit looked for a folder literally named `~`, read nothing, and wrote its report where the next step did not look. Its baseline of 0 broken references had never been measured.
+- The hook tests ran command-line scripts as if they were hooks, and expected JSON from session-start hooks that are allowed to print plain text.
+- Two notes had damaged headers.
+
+**How it was found.** An independent reviewer checked a claim about this repo and read the run history.
+
+**Why the safeguards missed it.** Every push was followed by a check that the push landed, never by a check that the run passed. The tests also passed on the one machine that had the private files they needed.
+
+**Fixed.** All four causes. One failing test was right: `oversell-gate.py` crashed when a tool input had the wrong shape, and now stays quiet. The link audit reads the public copy, and its first real count is 195 broken references, set as a ceiling that may only go down. The tests were rerun on a clean copy with an empty home folder.
+
+**Not fixed.** The 195 references, most of them links to private notes left out of this repo. One hook is skipped in public because it imports a private module. Nothing yet alerts the session when a run on GitHub fails.
+
+**Class.** An alarm that is always on is the same as no alarm. After a push, read the result of the run, not only the result of the push.
+
+---
+
 ## FM-025: the save before a compaction waited for a size the window no longer reached (2026-12-21, found 2026-12-26)
 
 **What happened.** The harness asks for a full handoff when the context passes 400k tokens. From 2026-12-21 our sessions were compacted at about 367k, the coding tool's current default; it can also compact an idle window from 200k. The prompt could no longer come first. Ten automatic compactions in three sessions ran before the session had written a handoff, and after them the boot hook presented an older handoff as the current one.
