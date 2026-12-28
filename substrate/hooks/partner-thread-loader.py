@@ -24,7 +24,9 @@ RULES = (
     "Rules: (1) read STATE.md before drafting; do not contradict a concession or re-argue a settled point. "
     "(2) Log their new message VERBATIM in THREAD.md now, before drafting. (3) Save the draft in this "
     "folder (this overrides the Desktop-root path in the formalize gate). (4) Once Will sends, log the SENT "
-    "text (ask if he edited) and update STATE.md: claims, concessions, corrections, promises, open questions."
+    "text (ask if he edited) and update STATE.md: claims, concessions, corrections, promises, open questions. "
+    "(5) If the message bears on Noesis, it is research (Will 2026-12-28): give each new point a status the same turn "
+    "(landed, tested, open, not adopted) in STATE.md, run what can be run, and put it in a noesis research doc with credit."
 )
 
 
