@@ -21,6 +21,7 @@ Born from a real incident: a partner-facing doc said `clawback` but the mechanis
 | **Time-logic gate** | Temporal claims (duration / since-when / implied history) verify-then-assert against git log / file mtime / user-stated / session-clock; absent anchor ships as `[unverified]` | See [`time-logic-gate.md`](./time-logic-gate.md) |
 | **Entity-attribution gate** | Open-set `@<handle>` attributions verify against the platform's API (gh api, etc.) before assert; never confabulate plausible-sounding handles | See [`entity-attribution-gate.md`](./entity-attribution-gate.md) |
 | **Verification-before-deny gate** | Default to WebSearch / WebFetch when user surfaces a current-event claim, before saying "I don't know" | See [`verification-before-deny.md`](./verification-before-deny.md) |
+| **Source supports claim** | A second reader checks that the cited source says what the sentence says. Tested on 24 pairs, not wired into a gate | See [`source-supports-claim.md`](./source-supports-claim.md) |
 | **Empty-Repo Test** | Descriptions must let a reader reconstruct the artifact from words alone. Architectural words ✓, marketing ✗ | Reviewer-applied |
 | **Anti-Stale Feed** | Verify current state before asserting. Never claim from memory alone | Discipline-layer rule (P·anti-stale-feed) |
 | **Verify Credentials Before Publishing** | Grep source-of-truth profile memory before writing any credential / title / numerical claim | Discipline-layer rule (F·verify-credentials-before-publishing) |
