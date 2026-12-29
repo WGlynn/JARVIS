@@ -8,6 +8,20 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 ---
 
+## FM-028: an answer cited a web address the agent had made up (2026-12-29)
+
+**What happened.** In a research answer, the agent linked a 1998 paper it had read from a saved copy. It wrote the address from the look of the site's other file names and did not copy it. The page returned 404. The paper is real and the quotes were right; the link was not.
+
+**How it was found.** By the agent, one turn later, while adding a missing receipt for a number in the same answer. The real address was in its own research file.
+
+**Why the safeguards missed it.** The end-of-turn check compares numbers, quotes and claims of absence with what was read in the session. It does not look at links. The saved text of the paper carries no address, so nothing at hand contradicted the invented one.
+
+**Fixed (2026-12-29).** The reader was told and given the correct link. The other two links in the answer were fetched and work.
+
+**Not fixed.** Nothing checks links before an answer goes out. A check could flag any address in a reply that never appeared in a tool result or a message in that session. That needs no network.
+
+**Class.** A citation built from a pattern. A true source with an invented address looks as solid as a checked one until someone clicks it.
+
 ## FM-027: the session chain lost about 200 blocks to its own writers (found 2026-12-28)
 
 **What happened.** The agent keeps a hash-linked log of its work: each block holds the hash of the one before it. On 2026-12-28 it had 74,095 blocks, the first from 2026-03-13. Walking the whole chain showed 201 links (0.27%) pointing to a block that is no longer there, and four files that can't be read. Every block that opens still matches its own hash.
