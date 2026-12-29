@@ -16,9 +16,9 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 **Why the safeguards missed it.** Several hooks can add a block in the same second. Each reads the index, takes the next number and writes, and nothing makes them take turns, so the second overwrites the first. The lost blocks and their neighbours are about a second apart (median 1.1 s). A comment in `chain.py` already said a lock was needed. The health check at startup walks the shorter chain of handoffs, not this one, so it can't see the gap.
 
-**Fixed.** Nothing yet. This entry records the count and the likely cause, read from the code and the timing. The collision was not reproduced.
+**Fixed (2026-12-28).** The collision was reproduced on a copy: with eight processes writing at once, the old `chain.py` lost 5 of the 6 blocks it reported and 34 of 80 checkpoints. Now writers take turns with a lock that the operating system releases if the holder dies, and a block number is claimed by creating its file, which fails if the file exists. A writer that waits more than 10 seconds leaves its text as a checkpoint for the next block. Only the checkpoints that went into a block are deleted. The new code lost nothing in five runs, two of them with an index as large as the live one and one with six writers killed partway. `substrate/hooks/tests/test_chain_lock.py` runs in CI. `chain.py verify` walks the long chain and checks every hash and link.
 
-**Not fixed.** The lock is not written. The lost blocks can't be rebuilt from the chain. No routine check walks the long chain.
+**Not fixed.** The lost blocks can't be rebuilt from the chain. A writer killed at the wrong moment can leave a checkpoint recorded twice. `verify` is a command, and nothing runs it on a schedule yet.
 
 **Class.** A log that proves nothing was changed can still lose entries as they are written. Check that a health check reads the thing people rely on, and treat a known gap written in a comment as an open failure.
 

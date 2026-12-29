@@ -17,6 +17,7 @@ Usage:
     python chain.py pending                     # view in-progress checkpoints
     python chain.py status                      # chain stats
     python chain.py last [n]                    # last N blocks
+    python chain.py verify [n]                  # check hashes and links, all or the last n
     python chain.py sync                        # commit + push to both remotes
     python chain.py heal                        # finalize stale + sync
 """
@@ -28,6 +29,7 @@ import os
 import subprocess
 import time
 import signal
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -36,6 +38,8 @@ BLOCKS_DIR = CHAIN_DIR / "blocks"
 PENDING_DIR = CHAIN_DIR / "pending"
 INDEX_FILE = CHAIN_DIR / "index.json"
 SESSION_FILE = CHAIN_DIR / ".current_session"
+LOCK_FILE = CHAIN_DIR / ".append.lock"
+LOCK_WAIT = 10  # seconds; the shortest hook that finalizes has a 15 s limit
 
 # Git repo root — session-chain is symlinked into vibeswap as .session-chain/
 # This means git operations work directly through the vibeswap repo
@@ -61,10 +65,26 @@ def atomic_write_json(path, data):
     Pattern copied from cron-keeper.py:92-95 and _seen_set.py:106-111.
     """
     text = json.dumps(data, indent=2)
-    tmp = path.with_suffix(path.suffix + ".tmp")
+    # Per-writer tmp name (2026-11-17, audit B #71): every writer used to share
+    # index.json.tmp, so parallel agents renamed each other's tmp away (FileNotFoundError),
+    # read it half-written (JSONDecodeError) or hit it open (PermissionError): 148 errors
+    # in 14 days. os.replace on Windows also fails while a reader has the target open, so
+    # retry briefly. Two writers updating the index at once are kept apart by chain_lock().
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.{time.time_ns() % 10**9}.tmp")
     tmp.write_text(text)
     json.loads(tmp.read_text())  # verify strict-JSON before the swap
-    os.replace(tmp, path)  # atomic swap: crash mid-write can't corrupt live file
+    for attempt in range(8):
+        try:
+            os.replace(tmp, path)  # atomic swap: crash mid-write can't corrupt live file
+            return
+        except PermissionError:
+            if attempt == 7:
+                try:
+                    tmp.unlink()
+                except OSError:
+                    pass
+                raise
+            time.sleep(0.05 * (attempt + 1))
 
 
 def save_index(index):
@@ -124,39 +144,110 @@ def is_new_session():
 
 # ============ Core Chain Operations ============
 
-def append_block(prompt_summary, response_summary):
-    ensure_dirs()
+# One writer at a time, and a block number is used once (FM-027, 2026-12-28). Before this, two hooks
+# appending in the same second read the same index, took the same number, and the second write erased the
+# first: 201 of 74,095 links pointed to a lost block. Now a number is claimed by creating the block file,
+# which fails if it exists, the way a chain refuses a second spend of the same output.
+
+@contextmanager
+def chain_lock(wait=None):
+    """Yield True while this process holds the append lock, or False if it could not get it in time.
+    It is an operating system lock, so it is released even if the holder is killed."""
+    fd = os.open(str(LOCK_FILE), os.O_RDWR | os.O_CREAT)
+    held = False
+    end = time.monotonic() + (LOCK_WAIT if wait is None else wait)
+    try:
+        while not held:
+            try:
+                if os.name == "nt":
+                    import msvcrt
+                    msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                held = True
+            except OSError:
+                if time.monotonic() >= end:
+                    break
+                time.sleep(0.02)
+        yield held
+    finally:
+        if held and os.name == "nt":
+            os.lseek(fd, 0, os.SEEK_SET)
+            msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+        os.close(fd)
+
+
+def claim_block(path, block):
+    """Create the block file. Returns False, and changes nothing, if that number is already taken."""
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.{time.time_ns() % 10**9}.tmp")
+    tmp.write_text(json.dumps(block, indent=2))
+    try:
+        os.link(tmp, path)
+        return True
+    except FileExistsError:
+        return False
+    finally:
+        tmp.unlink()
+
+
+def index_entry(block):
+    return {"id": block["id"], "hash": block["hash"], "timestamp": block["timestamp"], "prompt": block["prompt"][:80]}
+
+
+def adopt_or_set_aside(index, path):
+    """The next number is taken although the index does not list it: a writer was killed between its block and
+    the index. If the block continues the chain, list it. If not, rename it, never erase it."""
+    try:
+        found = json.loads(path.read_text())
+        body = {k: v for k, v in found.items() if k != "hash"}
+        good = found["parent"] == index["head"] and compute_hash(body) == found["hash"]
+    except (ValueError, KeyError, TypeError, OSError):
+        good = False
+    if good:
+        index["blocks"].append(index_entry(found))
+        index["head"] = found["hash"]
+    else:
+        path.rename(path.with_name(f"{path.name}.set-aside-{time.time_ns()}"))
+
+
+def append_locked(prompt_summary, response_summary, pending):
+    """Add one block holding `pending` [(file, checkpoint)]. The caller holds chain_lock()."""
     index = load_index()
-
-    block = {
-        "id": len(index["blocks"]),
-        "parent": index["head"],
-        "timestamp": now_iso(),
-        "prompt": prompt_summary,
-        "response": response_summary,
-        "checkpoints": collect_pending(),
-    }
-    block["hash"] = compute_hash(block)
-
-    # Write block file (atomic: tmp + verify + os.replace)
-    block_file = BLOCKS_DIR / f"block-{block['id']:04d}.json"
-    atomic_write_json(block_file, block)
-
-    # Update index
-    index["blocks"].append({
-        "id": block["id"],
-        "hash": block["hash"],
-        "timestamp": block["timestamp"],
-        "prompt": prompt_summary[:80],
-    })
+    if not index["blocks"] and any(BLOCKS_DIR.glob("block-0000.json")):
+        raise RuntimeError("index.json is empty but blocks exist: run rebuild-index.py first")
+    while True:
+        block = {
+            "id": len(index["blocks"]),
+            "parent": index["head"],
+            "timestamp": now_iso(),
+            "prompt": prompt_summary,
+            "response": response_summary,
+            "checkpoints": [cp for _, cp in pending],
+        }
+        block["hash"] = compute_hash(block)
+        path = BLOCKS_DIR / f"block-{block['id']:04d}.json"
+        if claim_block(path, block):
+            break
+        adopt_or_set_aside(index, path)
+    index["blocks"].append(index_entry(block))
     index["head"] = block["hash"]
     save_index(index)
-
-    # Clear pending
-    clear_pending()
-
+    # Remove only what went into this block; a checkpoint that arrived meanwhile waits for the next one.
+    for f, _ in pending:
+        f.unlink(missing_ok=True)
     print(f"Block #{block['id']} committed: {block['hash']}")
     return block
+
+
+def append_block(prompt_summary, response_summary):
+    ensure_dirs()
+    with chain_lock() as held:
+        if held:
+            return append_locked(prompt_summary, response_summary, read_pending())
+    # Too many writers in line. Keep the text as a checkpoint, so the next block carries it.
+    add_checkpoint(f"{prompt_summary} | {response_summary}")
+    return None
 
 
 def add_checkpoint(description):
@@ -166,38 +257,67 @@ def add_checkpoint(description):
         "description": description,
         "hash": compute_hash({"ts": now_iso(), "desc": description}),
     }
-    cp_file = PENDING_DIR / f"cp-{datetime.now(timezone.utc).strftime('%H%M%S%f')}.json"
-    cp_file.write_text(json.dumps(cp, indent=2))
+    # The process id keeps two hooks in the same microsecond apart; the rename keeps a reader from seeing half a file.
+    cp_file = PENDING_DIR / f"cp-{datetime.now(timezone.utc).strftime('%H%M%S%f')}-{os.getpid()}.json"
+    tmp = cp_file.with_suffix(".tmp")
+    tmp.write_text(json.dumps(cp, indent=2))
+    os.replace(tmp, cp_file)
     print(f"Checkpoint: {cp['hash'][:8]} — {description[:60]}")
     return cp
 
 
-def collect_pending():
-    cps = []
+def read_pending():
+    """[(file, checkpoint)] waiting for a block, oldest first."""
+    out = []
     if PENDING_DIR.exists():
         for f in sorted(PENDING_DIR.glob("cp-*.json")):
             try:
-                cps.append(json.loads(f.read_text()))
+                out.append((f, json.loads(f.read_text())))
             except Exception:
                 pass
-    return cps
+    return out
 
 
-def clear_pending():
-    if PENDING_DIR.exists():
-        for f in PENDING_DIR.glob("cp-*.json"):
-            f.unlink()
+def collect_pending():
+    return [cp for _, cp in read_pending()]
 
 
 def finalize(tag="WIP"):
     """Merge pending checkpoints into a block."""
-    cps = collect_pending()
-    if not cps:
-        print("Nothing to finalize.")
-        return None
-    desc = "; ".join(cp["description"][:40] for cp in cps)
-    block = append_block(f"[{tag}] {desc[:80]}", f"{len(cps)} checkpoints finalized")
-    return block
+    ensure_dirs()
+    with chain_lock() as held:
+        # Read inside the lock: two hooks finalizing at once must not both take the same checkpoints.
+        pending = read_pending() if held else []
+        if not pending:
+            print("Nothing to finalize." if held else "Chain busy; checkpoints stay for the next block.")
+            return None
+        desc = "; ".join(cp["description"][:40] for _, cp in pending)
+        return append_locked(f"[{tag}] {desc[:80]}", f"{len(pending)} checkpoints finalized", pending)
+
+
+def verify(last=None):
+    """Check each block's hash and its link to the block before it. Returns (checked, problems)."""
+    from concurrent.futures import ThreadPoolExecutor
+    n = len(load_index()["blocks"])
+    start = max(0, n - last) if last else 0
+
+    def read(i):
+        try:
+            return json.loads((BLOCKS_DIR / f"block-{i:04d}.json").read_text())
+        except (OSError, ValueError):
+            return None
+    with ThreadPoolExecutor(16) as pool:
+        blocks = list(pool.map(read, range(start, n)))
+    problems = []
+    for k, b in enumerate(blocks):
+        i, before = start + k, blocks[k - 1] if k else None
+        if b is None:
+            problems.append((i, "missing or unreadable"))
+        elif compute_hash({x: v for x, v in b.items() if x != "hash"}) != b["hash"]:
+            problems.append((i, "changed after it was written"))
+        elif before and b["parent"] != before["hash"]:
+            problems.append((i, "does not link to the block before it"))
+    return n - start, problems
 
 
 # ============ Git Sync ============
@@ -544,6 +664,11 @@ def main():
     elif cmd == "last":
         n = int(sys.argv[2]) if len(sys.argv) > 2 else 5
         show_last(n)
+    elif cmd == "verify":
+        checked, problems = verify(int(sys.argv[2]) if len(sys.argv) > 2 else None)
+        print(f"{checked} blocks checked, {len(problems)} problems")
+        for i, why in problems[-10:]:
+            print(f"  block {i}: {why}")
     elif cmd == "sync":
         git_sync()
     elif cmd == "heal":
