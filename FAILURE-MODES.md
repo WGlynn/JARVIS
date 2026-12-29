@@ -8,6 +8,20 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 ---
 
+## FM-027: the session chain lost about 200 blocks to its own writers (found 2026-12-28)
+
+**What happened.** The agent keeps a hash-linked log of its work: each block holds the hash of the one before it. On 2026-12-28 it had 74,095 blocks, the first from 2026-03-13. Walking the whole chain showed 201 links (0.27%) pointing to a block that is no longer there, and four files that can't be read. Every block that opens still matches its own hash.
+
+**How it was found.** By walking every block while checking a claim about the chain, before repeating it.
+
+**Why the safeguards missed it.** Several hooks can add a block in the same second. Each reads the index, takes the next number and writes, and nothing makes them take turns, so the second overwrites the first. The lost blocks and their neighbours are about a second apart (median 1.1 s). A comment in `chain.py` already said a lock was needed. The health check at startup walks the shorter chain of handoffs, not this one, so it can't see the gap.
+
+**Fixed.** Nothing yet. This entry records the count and the likely cause, read from the code and the timing. The collision was not reproduced.
+
+**Not fixed.** The lock is not written. The lost blocks can't be rebuilt from the chain. No routine check walks the long chain.
+
+**Class.** A log that proves nothing was changed can still lose entries as they are written. Check that a health check reads the thing people rely on, and treat a known gap written in a comment as an open failure.
+
 ## FM-026: the public checks failed on every run and nobody read them (found 2026-12-28)
 
 **What happened.** This repo runs its checks on every push. On 2026-12-28 GitHub showed 248 failed runs and no passing one. Four of the five jobs were red for reasons unrelated to the change being pushed, so red stopped meaning anything.
