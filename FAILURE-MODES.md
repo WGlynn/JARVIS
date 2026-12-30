@@ -8,6 +8,20 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 ---
 
+## FM-029: a good result was reported while the reviewers were still attacking it (2026-12-29)
+
+**What happened.** The agent ran a simulation of whether several partial defenses against fake contributions add up. The first table looked good, and the agent sent it to the person who had asked, with a note at the end that two reviewers were still working on it. About ten minutes later they broke it. The simulated cheaters had not been allowed to cut their fakes into small pieces, or to keep doing real work on the side. With either move, the cheaters gained.
+
+**How it was found.** By the reviewers, using the agent's own code with one setting changed. The agent then reproduced both breaks.
+
+**Why the safeguards missed it.** They worked, in the wrong order. The predictions were written first and the review was running, but nothing held the good news back until the review came in. The warning sat below the table, and the table is what people remember. The person said it plainly: every hopeful result on this problem turns out to be too rosy.
+
+**Fixed (2026-12-29).** The result was corrected in the project's repo, with the first version kept and labelled. The decision checklist now asks whether the skeptic ran before the good news was told. The next test has its pass and fail numbers written down before it runs.
+
+**Not fixed.** The checklist is read before an action, not before a reply, so nothing yet stops an unreviewed result from going out in chat.
+
+**Class.** Right checks, wrong order. A caveat under good news does not cancel the good news.
+
 ## FM-028: an answer cited a web address the agent had made up (2026-12-29)
 
 **What happened.** In a research answer, the agent linked a 1998 paper it had read from a saved copy. It wrote the address from the look of the site's other file names and did not copy it. The page returned 404. The paper is real and the quotes were right; the link was not.
