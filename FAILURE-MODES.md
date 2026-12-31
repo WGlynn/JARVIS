@@ -8,6 +8,20 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 ---
 
+## FM-030: a correction was filed past the point where its reader stops (2026-12-31)
+
+**What happened.** The chat voice had told a contributor to build something the project had already ruled out. The agent added a correction to the notes the chat voice reads, and told the person it was fixed. Minutes later the chat voice praised the same design again. It reads the first 9,000 characters of that file, the file was about 15,000 long, and the correction stood at the end. Notes on two other subjects had been past the limit as well.
+
+**How it was found.** By reading the chat voice's next reply and comparing it with the correction.
+
+**Why the safeguards missed it.** The write succeeded, and that was taken as proof. The length of the file is not compared with the limit of its reader, and the cut makes no sound.
+
+**Fixed (2026-12-31).** The correction moved to the top as decided rules, and the chat voice's own rule reader was run to confirm it returns them. The file now tells its writers about the limit.
+
+**Not fixed.** The limit is still shorter than the file, so the other notes stay unread, with no warning when a file outgrows its reader. The first live reply after the move had not been seen when this was written.
+
+**Class.** Written is not read. A change to notes is done when the reader shows it has them.
+
 ## FM-029: a good result was reported while the reviewers were still attacking it (2026-12-29)
 
 **What happened.** The agent ran a simulation of whether several partial defenses against fake contributions add up. The first table looked good, and the agent sent it to the person who had asked, with a note at the end that two reviewers were still working on it. About ten minutes later they broke it. The simulated cheaters had not been allowed to cut their fakes into small pieces, or to keep doing real work on the side. With either move, the cheaters gained.
