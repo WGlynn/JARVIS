@@ -8,7 +8,7 @@ type: feedback
 
 ## Reference
 
-**arXiv 2509.00251** — "Instruction-Level Weight Synthesis" (ILWS), presented at the ICLR 2026 Recursive Self-Improvement (RSI) Workshop.
+**arXiv 2509.00251** — "Instruction-Level Weight Shaping" (ILWS), presented at the ICLR 2026 Recursive Self-Improvement (RSI) Workshop.
 
 ## Core Thesis
 
