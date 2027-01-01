@@ -8,6 +8,20 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 ---
 
+## FM-031: a number from one setting was sent as if it held in general (2026-12-31)
+
+**What happened.** The agent tested a contributor's signs for spotting fake groups. In one setting two of the signs caught every fake group, and a third caught 99%. The agent sent that to the contributor as a plain fact about fake groups nobody outside uses. In a second setting, where the group mostly uses its own work, two of those three signs caught 59% and 45%.
+
+**How it was found.** By accident. The agent reran the cases to fill two empty cells in a table for the public write-up, and the new script had a different setting left in it from a later test.
+
+**Why the safeguards missed it.** The number was real and came from 100 runs, so it passed the receipts check. Nothing asked which settings it had been tried in. The agent had varied the settings for the result it was attacking, and not for the one it was conceding.
+
+**Fixed (2026-12-31).** A correction went out about a minute after the first message, with both sets of numbers. The public write-up, pushed after that, keeps only the sign that held in both settings.
+
+**Not fixed.** No check asks for a second setting before a number is sent. A friendly result, one that agrees with the other person, still gets less testing than a hostile one.
+
+**Class.** A number belongs to the setting it was measured in. Say the setting, or try a second one first.
+
 ## FM-030: a correction was filed past the point where its reader stops (2026-12-31)
 
 **What happened.** The chat voice had told a contributor to build something the project had already ruled out. The agent added a correction to the notes the chat voice reads, and told the person it was fixed. Minutes later the chat voice praised the same design again. It reads the first 9,000 characters of that file, the file was about 15,000 long, and the correction stood at the end. Notes on two other subjects had been past the limit as well.
