@@ -8,6 +8,22 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 ---
 
+## FM-032: a wrong year in the first documents became a public claim to have been first (2026-02, found 2026-12-28)
+
+**What happened.** The project began on January 31, 2026. Documents the agent wrote in its first two weeks said February 2025, and later ones copied the date. By the end, nearly 80 files in two public repositories carried it, counting copies: papers, essays, proofs, a grant proposal ("over a year of full-time building") and the bot's background notes. One paper built an argument on it. It had a section called "Temporal Priority", with a table showing our system ahead of a paper from August 2025. We were five months behind it. Three papers also cited real arXiv numbers under titles or authors the agent had made up.
+
+**How it was found.** Will said his first prompt and the project's start were the same day. The agent checked its own prompt history and the first commit, and both said January 31, 2026. The made-up references turned up on January 1, 2027, when the agent looked up each cited paper before rewriting the section.
+
+**Why the safeguards missed it.** The first wrong date went into the knowledge file that later sessions load, so each new document agreed with the old ones, and agreement looked like confirmation. Git held the right date all along and nothing compared the two. The paper passed its reviews because they read it against itself, not against the commit log or arXiv.
+
+**Fixed (2027-01-01).** The dates, the PDF and Word copies, and the references. The claim to have been first is withdrawn in the paper itself, where a reader of the old version will see it.
+
+**Not fixed.** No check compares a date about our own work with git, or a reference with arXiv. Copies of the old version that people saved still say we were first.
+
+**Class.** An error in a file that every session loads gets repeated until it looks like evidence. Check a claim about ourselves against a record the agent didn't write.
+
+---
+
 ## FM-031: a number from one setting was sent as if it held in general (2026-12-31)
 
 **What happened.** The agent tested a contributor's signs for spotting fake groups. In one setting two of the signs caught every fake group, and a third caught 99%. The agent sent that to the contributor as a plain fact about fake groups nobody outside uses. In a second setting, where the group mostly uses its own work, two of those three signs caught 59% and 45%.
