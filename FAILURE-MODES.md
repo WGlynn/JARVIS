@@ -8,6 +8,22 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 ---
 
+## FM-034: a pass was reported before the cheapest attack was tried (2027-01-01)
+
+**What happened.** A contributor's search produced a list of rules for spotting fake accounts. On real accounts from a later year it flagged 2.3% of honest newcomers and caught nearly all of the fake groups he had designed. The agent called that a pass, published it, and wrote messages telling him it was good. An hour later it tried giving each fake one extra ordinary account as a user. That costs nothing, and the catch on the quiet group fell from 100% to 0%.
+
+**How it was found.** He asked for numbers to set better thresholds. One of the new rules looked too good, and the agent asked what single thing would break it.
+
+**Why the safeguards missed it.** A rule says to attack a good result before reporting it, and the agent thought it had: it had already shown that an expensive copy of real accounts gets through. Trying a hard attack felt like having tried them all. The second program that confirmed the numbers only confirmed the arithmetic.
+
+**Fixed (2027-01-01).** The public page carries the correction above the old result. The one-free-account attack is now a switch in the test program and a line in the review checklist, and the rules were trained again with it. Most kinds recovered; the quiet group did not.
+
+**Not fixed.** Nothing enforces the order. The checklist line relies on being read. The contributor had already been told the good half.
+
+**Class.** Attack with the cheapest trick first, not the cleverest. A pass against fakes that don't react is not a pass.
+
+---
+
 ## FM-033: rules were scored on the same people who had helped choose them (2027-01-01)
 
 **What happened.** A contributor's program searches for rules that spot fake accounts. The agent measured them together and told him they flag 3.8% of honest newcomers. The real figure is about 7.6%. Rules that flagged too many people in the test group had been dropped first, and the same group was then used for the count. The same message said a second check covers what the rules miss, finding 97 to 100 of 100 fakes. That held for the one ring it was tried on. Against a ring that copies real accounts, the second check finds 0 of 100.
