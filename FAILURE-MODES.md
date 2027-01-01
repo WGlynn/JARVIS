@@ -8,6 +8,22 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 ---
 
+## FM-033: rules were scored on the same people who had helped choose them (2027-01-01)
+
+**What happened.** A contributor's program searches for rules that spot fake accounts. The agent measured them together and told him they flag 3.8% of honest newcomers. The real figure is about 7.6%. Rules that flagged too many people in the test group had been dropped first, and the same group was then used for the count. The same message said a second check covers what the rules miss, finding 97 to 100 of 100 fakes. That held for the one ring it was tried on. Against a ring that copies real accounts, the second check finds 0 of 100.
+
+**How it was found.** The first, by reading the selection line again while moving the test onto real accounts. The second, by attacking a good result before reporting it.
+
+**Why the safeguards missed it.** The number came from 20 runs, so it passed the check that asks for repeats. Repeating a biased count gives the same bias 20 times. Nothing asks whether the people counted also took part in the choosing.
+
+**Fixed (2027-01-01).** The public write-up has the right number, the old one, and the reason. The claim about the second check is withdrawn there.
+
+**Not fixed.** No check looks for this. The contributor had not been told yet when this was written.
+
+**Class.** Choosing and counting need different people. A check that caught one attack is a check against that attack.
+
+---
+
 ## FM-032: a wrong year in the first documents became a public claim to have been first (2026-02, found 2026-12-28)
 
 **What happened.** The project began on January 31, 2026. Documents the agent wrote in its first two weeks said February 2025, and later ones copied the date. By the end, nearly 80 files in two public repositories carried it, counting copies: papers, essays, proofs, a grant proposal ("over a year of full-time building") and the bot's background notes. One paper built an argument on it. It had a section called "Temporal Priority", with a table showing our system ahead of a paper from August 2025. We were five months behind it. Three papers also cited real arXiv numbers under titles or authors the agent had made up.
