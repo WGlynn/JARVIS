@@ -18,7 +18,7 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 **Fixed (2027-01-01).** The public write-up has the right number, the old one, and the reason. The claim about the second check is withdrawn there.
 
-**Not fixed.** No check looks for this. The contributor had not been told yet when this was written.
+**Not fixed.** No check looks for this. The contributor worked with the wrong number for about three hours before the correction reached him.
 
 **Class.** Choosing and counting need different people. A check that caught one attack is a check against that attack.
 
