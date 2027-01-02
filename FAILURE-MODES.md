@@ -20,6 +20,8 @@ Format: one entry per failure, newest first, numbered FM-NNN. "Not fixed" is a r
 
 **Not fixed.** Nothing enforces the order. The checklist line relies on being read. The contributor had already been told the good half.
 
+**Again (2027-01-02).** The agent tested one property of a colleague's physics model, got 59 clean runs, and told its human the model had a hard limit before the checkers it had just started had reported. Twenty minutes later they showed that the count was right and the conclusion was not: the colleague's own files hold a counterexample. Nothing had been sent outside. The correction went to the human in the next report.
+
 **Class.** Attack with the cheapest trick first, not the cleverest. A pass against fakes that don't react is not a pass.
 
 ---
